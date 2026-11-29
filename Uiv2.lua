@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- S Hub core  ·  v3.0
+-- Versik Core  ·  v4.0 (S Hub Upgraded Edition)
 --------------------------------------------------------------------------------
 local LOGO_URL = "https://i.imgur.com/CVA09x9.png"
 local DISCORD_CODE = "dteHcrmBk"
@@ -37,20 +37,28 @@ local function detectMobile()
 end
 local IsMobile = detectMobile()
 
-local sin, cos, abs, floor, clamp, max, min, random =
-	math.sin, math.cos, math.abs, math.floor, math.clamp, math.max, math.min, math.random
+local sin, cos, abs, floor, clamp, max, min, random, sqrt, atan2, deg =
+	math.sin, math.cos, math.abs, math.floor, math.clamp, math.max, math.min, math.random, math.sqrt, math.atan2, math.deg
 local udim2FromScale, udim2FromOffset, udim2New = UDim2.fromScale, UDim2.fromOffset, UDim2.new
 
 --------------------------------------------------------------------------------
--- themes
+-- themes & custom theme engine
 --------------------------------------------------------------------------------
 local c = Color3.fromRGB
 local WHITE = c(255, 255, 255)
+local THEME_ROLES = { "Background", "Surface", "Element", "Hover", "Stroke", "Accent", "Accent2", "Text", "SubText" }
+
 local function theme(bg, surface, element, hover, stroke, accent, text, sub, accent2)
-	return { Background = bg, Surface = surface, Element = element, Hover = hover, Stroke = stroke, Accent = accent, Text = text, SubText = sub, Accent2 = accent2 }
+	return {
+		Background = bg, Surface = surface, Element = element, Hover = hover,
+		Stroke = stroke, Accent = accent, Text = text, SubText = sub, Accent2 = accent2,
+	}
 end
 
 local Themes = {
+	Versik         = theme(c(11,10,18), c(17,15,28), c(25,22,40), c(35,31,56), c(58,50,92), c(154,92,255), c(244,240,255), c(156,146,188), c(56,218,255)),
+	["Versik Gold"]= theme(c(12,11,15), c(19,17,24), c(28,25,35), c(38,34,48), c(64,56,78), c(255,196,72), c(250,246,238), c(172,162,146), c(255,118,56)),
+	["Versik Red"] = theme(c(14,8,12), c(22,12,18), c(32,18,26), c(44,24,35), c(72,38,54), c(255,52,92), c(252,238,244), c(182,142,158), c(180,72,255)),
 	Eclipse        = theme(c(14,14,17), c(21,21,26), c(30,30,37), c(40,40,49), c(56,56,68), c(255,166,52), c(240,240,244), c(150,150,162), c(255,96,64)),
 	Celestial      = theme(c(11,17,34), c(17,25,48), c(25,36,66), c(34,48,86), c(46,66,112), c(88,150,255), c(234,240,255), c(135,150,185), c(150,110,255)),
 	Crimson        = theme(c(22,9,11), c(33,14,17), c(47,20,24), c(62,27,32), c(88,36,44), c(232,60,78), c(248,236,238), c(180,140,146), c(255,124,92)),
@@ -79,6 +87,18 @@ local Themes = {
 	Amethyst       = theme(c(16,11,24), c(24,17,36), c(35,25,52), c(46,33,68), c(68,48,100), c(164,108,255), c(242,236,255), c(158,142,186), c(224,142,255)),
 	RoseGold       = theme(c(24,17,18), c(35,25,27), c(48,35,38), c(62,45,49), c(88,64,70), c(238,162,158), c(252,242,242), c(186,156,156), c(255,204,182)),
 	Obsidian       = theme(c(7,7,9), c(12,12,16), c(19,19,25), c(26,26,34), c(40,40,52), c(148,162,255), c(238,240,248), c(134,138,156), c(92,224,232)),
+	Onyx           = theme(c(5,5,7), c(10,10,13), c(16,16,21), c(23,23,30), c(36,36,48), c(255,255,255), c(242,242,247), c(132,134,148), c(150,165,255)),
+	Phantom        = theme(c(11,13,18), c(16,20,28), c(23,29,40), c(31,39,54), c(45,58,80), c(96,245,210), c(236,246,250), c(138,162,175), c(110,148,255)),
+	Hyperion       = theme(c(14,10,22), c(22,16,34), c(32,23,48), c(42,31,64), c(68,48,102), c(255,158,68), c(248,240,255), c(172,152,196), c(192,92,255)),
+	Velvet         = theme(c(20,9,16), c(30,14,24), c(42,20,34), c(56,27,45), c(82,40,66), c(236,72,138), c(252,238,245), c(182,144,164), c(255,176,120)),
+	Cobalt         = theme(c(8,14,28), c(13,22,42), c(19,32,60), c(26,44,80), c(40,66,118), c(58,134,255), c(235,243,255), c(138,160,198), c(0,224,255)),
+	Mocha          = theme(c(20,16,14), c(29,23,20), c(40,32,28), c(52,42,37), c(74,60,52), c(216,166,124), c(246,238,232), c(174,156,144), c(242,198,154)),
+	Glacier        = theme(c(11,19,26), c(16,28,38), c(23,39,53), c(31,52,70), c(46,76,102), c(144,232,255), c(240,250,255), c(146,180,198), c(192,168,255)),
+	Volcanic       = theme(c(18,9,8), c(27,13,11), c(38,19,16), c(50,25,21), c(78,38,30), c(255,94,36), c(252,238,232), c(182,144,134), c(255,196,48)),
+	["Cyber Lime"] = theme(c(9,14,10), c(14,22,15), c(20,32,22), c(28,44,30), c(42,68,46), c(168,255,62), c(240,252,236), c(148,180,144), c(48,245,188)),
+	Royal          = theme(c(13,11,26), c(20,17,40), c(29,25,56), c(39,34,74), c(62,54,112), c(245,198,84), c(246,244,255), c(160,156,196), c(142,108,255)),
+	Lavender       = theme(c(20,18,30), c(29,26,42), c(40,36,58), c(52,47,75), c(74,68,106), c(196,170,255), c(246,242,255), c(168,160,198), c(255,168,224)),
+	Jade           = theme(c(8,20,17), c(12,30,26), c(18,43,37), c(25,58,50), c(36,84,72), c(36,228,172), c(234,250,246), c(138,182,170), c(118,245,138)),
 	Christmas      = theme(c(11,19,14), c(16,28,21), c(22,38,29), c(29,50,38), c(42,70,54), c(218,48,56), c(242,248,244), c(144,174,154), c(46,194,106)),
 	Yuletide       = theme(c(20,12,13), c(29,18,19), c(41,25,27), c(54,34,36), c(78,48,52), c(228,184,82), c(248,242,238), c(178,150,148), c(214,56,64)),
 	Frostbite      = theme(c(10,16,24), c(15,23,35), c(21,33,49), c(28,44,64), c(42,64,92), c(125,212,255), c(238,246,255), c(138,164,192), c(195,238,255)),
@@ -94,26 +114,75 @@ local Themes = {
 	Silverbell     = theme(c(16,19,24), c(23,28,35), c(33,40,50), c(44,53,66), c(64,76,94), c(210,224,245), c(244,248,255), c(154,166,186), c(135,185,255)),
 	Nutcracker     = theme(c(23,11,14), c(34,16,21), c(48,23,30), c(63,31,40), c(90,44,56), c(242,192,72), c(252,244,238), c(184,152,156), c(225,52,74)),
 }
+
+local BuiltInThemes = {}
+for k in pairs(Themes) do BuiltInThemes[k] = true end
+
 local ThemeNames = {
+	"Versik", "Versik Gold", "Versik Red",
 	"Eclipse", "Celestial", "Crimson", "Aurora", "Nebula", "Solar", "Starlight", "Cyberpunk", "Abyss",
 	"Midnight", "Sakura", "Ocean", "Matcha", "Dracula", "Sunset", "Vaporwave", "BloodMoon", "Mono", "Snow",
 	"Nord", "Catppuccin", "Gruvbox", "TokyoNight", "Synthwave", "Emerald", "Amethyst", "RoseGold", "Obsidian",
-	"Christmas", "Yuletide", "Frostbite", "Candy Cane", "Gingerbread", "Polar", "Krampus", "Mistletoe",
-	"Wintergreen", "Sugarplum", "Hearthfire", "Evergreen", "Silverbell", "Nutcracker",
+	"Onyx", "Phantom", "Hyperion", "Velvet", "Cobalt", "Mocha", "Glacier", "Volcanic", "Cyber Lime", "Royal",
+	"Lavender", "Jade", "Christmas", "Yuletide", "Frostbite", "Candy Cane", "Gingerbread", "Polar", "Krampus",
+	"Mistletoe", "Wintergreen", "Sugarplum", "Hearthfire", "Evergreen", "Silverbell", "Nutcracker",
 }
 local StyleNames = {}
+local CustomThemes = {}
+local galleryHooks = {}
+
+local function serializeTheme(th)
+	local out = {}
+	for _, role in ipairs(THEME_ROLES) do
+		local col = th[role]
+		if typeof(col) == "Color3" then out[role] = col:ToHex() end
+	end
+	return out
+end
+
+local function deserializeTheme(tbl)
+	if type(tbl) ~= "table" then return nil end
+	local out = {}
+	local fallback = Themes.Versik
+	for _, role in ipairs(THEME_ROLES) do
+		local hex = tbl[role]
+		local ok, col = false, nil
+		if type(hex) == "string" then
+			hex = hex:gsub("#", ""):gsub("%s", "")
+			ok, col = pcall(Color3.fromHex, hex)
+		end
+		out[role] = (ok and col) or fallback[role]
+	end
+	return out
+end
+
+local function fireGalleryHooks()
+	for i = #galleryHooks, 1, -1 do
+		local ok = pcall(galleryHooks[i])
+		if not ok then table.remove(galleryHooks, i) end
+	end
+end
 
 --------------------------------------------------------------------------------
 -- core state + helpers
 --------------------------------------------------------------------------------
-local Lib = { Themes = Themes, ThemeNames = ThemeNames, StyleNames = StyleNames, IsMobile = IsMobile, Logo = LOGO_URL, Version = "3.0" }
-local State = { Theme = "Christmas", Accent = nil, BaseAccent = nil, Rounding = 1, Opacity = 1, Scale = 1, Listening = false }
+local Lib = {
+	Themes = Themes,
+	ThemeNames = ThemeNames,
+	CustomThemes = CustomThemes,
+	StyleNames = StyleNames,
+	IsMobile = IsMobile,
+	Logo = LOGO_URL,
+	Version = "4.0",
+}
+local State = { Theme = "Versik", Accent = nil, BaseAccent = nil, Rounding = 1, Opacity = 1, Scale = 1, Listening = false }
 
 Lib.UI = {
 	fx = {
-		on = true, menuOnly = true, style = "Christmas Eve", tint = "Style",
-		opacity = 0.8, density = IsMobile and 0.65 or 1, speed = 1, deco = true, lightning = true,
-		vignette = true, vignetteStrength = 0.5, fade = 1, trail = false, burst = false,
+		on = true, menuOnly = true, style = "Versik Sovereign", tint = "Style",
+		opacity = 0.85, density = IsMobile and 0.65 or 1, speed = 1, deco = true, lightning = true,
+		vignette = true, vignetteStrength = 0.5, fade = 1, trail = true, burst = true,
+		interactive = not IsMobile, bokeh = true,
 	},
 	stats = {
 		on = true, logo = true, name = not IsMobile, ping = true, fps = true, players = not IsMobile, time = false,
@@ -125,8 +194,10 @@ Lib.UI = {
 	},
 	look = {
 		theme = "", accent = "", customAccent = false, rainbow = false, rainbowSpeed = 1,
-		border = false, glow = false, blur = false, ripple = true,
-		opacity = 1, rounding = 1, scale = 1,
+		border = true, glow = true, blur = false, ripple = true, shimmer = true,
+		opacity = 0.94, rounding = 1, scale = 1,
+		vBg = true, vBgStyle = "Double Wing V", vBgOpacity = 0.52, vBgAnim = true,
+		moveFade = true, moveFadeAmount = 0.38, moveFadeSpeed = 8,
 	},
 }
 Lib.Registry = { extra = {}, built = {}, window = nil }
@@ -147,7 +218,7 @@ function Registry.add(h)
 	if Lib.Hud and Lib.Hud.addFeature then Lib.Hud.addFeature(h) end
 end
 
-local CONFIG_FILE = "SHub_config.json"
+local CONFIG_FILE = "Versik_config.json"
 local CONFIG_GROUPS = { "fx", "stats", "keys", "look" }
 local function canFile()
 	return typeof(writefile) == "function" and typeof(readfile) == "function" and typeof(isfile) == "function"
@@ -155,23 +226,42 @@ end
 
 function Lib:SaveConfig()
 	if not canFile() then return end
-	local binds, feats = {}, {}
+	local binds, feats, customOut = {}, {}, {}
 	for name, h in pairs(Registry.built) do
 		if h.key then binds[name] = h.key.Name end
 	end
 	for id, h in pairs(Registry.feats) do
 		feats[id] = { on = h.state, values = h.values }
 	end
+	for name, th in pairs(CustomThemes) do
+		customOut[name] = serializeTheme(th)
+	end
 	pcall(function()
-		writefile(CONFIG_FILE, HttpService:JSONEncode({ fx = UI.fx, stats = UI.stats, keys = UI.keys, look = UI.look, binds = binds, features = feats }))
+		writefile(CONFIG_FILE, HttpService:JSONEncode({
+			fx = UI.fx, stats = UI.stats, keys = UI.keys, look = UI.look,
+			binds = binds, features = feats, customThemes = customOut,
+		}))
 	end)
 end
 
 function Lib:LoadConfig()
 	if not canFile() then return end
 	pcall(function()
-		if not isfile(CONFIG_FILE) then return end
-		local data = HttpService:JSONDecode(readfile(CONFIG_FILE))
+		local path = isfile(CONFIG_FILE) and CONFIG_FILE or (isfile("SHub_config.json") and "SHub_config.json" or nil)
+		if not path then return end
+		local data = HttpService:JSONDecode(readfile(path))
+		if type(data.customThemes) == "table" then
+			for name, raw in pairs(data.customThemes) do
+				if type(name) == "string" and name ~= "" and not BuiltInThemes[name] then
+					local th = deserializeTheme(raw)
+					if th then
+						CustomThemes[name] = th
+						Themes[name] = th
+						if not table.find(ThemeNames, name) then table.insert(ThemeNames, name) end
+					end
+				end
+			end
+		end
 		for _, group in ipairs(CONFIG_GROUPS) do
 			for k, v in pairs(data[group] or {}) do
 				local cur = UI[group][k]
@@ -213,14 +303,14 @@ local function shiftHue(col, d)
 end
 
 local function C(role)
-	local t = Themes[State.Theme] or Themes.Eclipse
+	local t = Themes[State.Theme] or Themes.Versik
 	if role == "Accent" then
-		return State.Accent or t.Accent or Themes.Eclipse.Accent
+		return State.Accent or t.Accent or Themes.Versik.Accent
 	elseif role == "Accent2" then
-		if State.Accent then return shiftHue(State.Accent, 0.05) end
-		return t.Accent2 or shiftHue(t.Accent or Themes.Eclipse.Accent, 0.05)
+		if State.Accent then return shiftHue(State.Accent, 0.08) end
+		return t.Accent2 or shiftHue(t.Accent or Themes.Versik.Accent, 0.08)
 	end
-	return t[role] or Themes.Eclipse[role] or WHITE
+	return t[role] or Themes.Versik[role] or WHITE
 end
 
 local function onAccent()
@@ -295,7 +385,7 @@ local function accentGradient(parent, rot)
 	reg(function()
 		if g.Parent then
 			local a1 = C("Accent")
-			local a2 = a1:Lerp(C("Accent2"), 0.28)
+			local a2 = a1:Lerp(C("Accent2"), 0.55)
 			g.Color = ColorSequence.new(a1, a2)
 		end
 	end)
@@ -304,7 +394,7 @@ end
 
 local function spinStroke(inst, thick, always)
 	local s = make("UIStroke", { Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = inst })
-	local g = make("UIGradient", { Transparency = NumberSequence.new({ kp(0, 0), kp(0.5, 0.55), kp(1, 0) }), Parent = s })
+	local g = make("UIGradient", { Transparency = NumberSequence.new({ kp(0, 0), kp(0.5, 0.5), kp(1, 0) }), Parent = s })
 	table.insert(spinners, { s = s, g = g, ofs = random(0, 360) })
 	reg(function()
 		if not s.Parent then return end
@@ -312,8 +402,8 @@ local function spinStroke(inst, thick, always)
 		g.Enabled = on
 		g.Color = ColorSequence.new({ ckp(0, C("Accent")), ckp(0.5, C("Accent2")), ckp(1, C("Accent")) })
 		s.Color = on and WHITE or C("Stroke")
-		s.Thickness = on and (thick or 1.2) or 1
-		s.Transparency = on and 0.15 or 0.35
+		s.Thickness = on and (thick or 1.25) or 1
+		s.Transparency = on and 0.12 or 0.35
 	end)
 	return s, g
 end
@@ -343,14 +433,19 @@ local function nextOrder(p)
 	return orders[p]
 end
 
+local function registerGlass(f, mult)
+	local entry = { f = f, mult = mult or 1 }
+	f.BackgroundTransparency = clamp(1 - State.Opacity * entry.mult, 0, 0.94)
+	table.insert(glassList, entry)
+end
+
 local function card(parent, h)
 	local f = make("Frame", { Size = udim2New(1, 0, 0, h), BorderSizePixel = 0, ClipsDescendants = true, LayoutOrder = nextOrder(parent), Parent = parent })
 	bind(f, "BackgroundColor3", "Element")
-	f.BackgroundTransparency = 1 - State.Opacity
-	table.insert(glassList, f)
+	registerGlass(f, 0.94)
 	round(f, 5)
 	local s = outline(f, "Stroke")
-	s.Transparency = 0.65
+	s.Transparency = 0.62
 	cardStroke[f] = s
 	return f
 end
@@ -358,14 +453,26 @@ end
 local function hover(hit, f)
 	local s = cardStroke[f]
 	local sc = f:FindFirstChildOfClass("UIScale") or make("UIScale", { Scale = 1, Parent = f })
+	local sheen
 	hit.MouseEnter:Connect(function()
 		tween(f, { BackgroundColor3 = C("Hover") })
-		if s then tween(s, { Color = C("Accent"), Transparency = 0.35 }) end
+		if s then tween(s, { Color = C("Accent"), Transparency = 0.25 }) end
+		if UI.look.shimmer and f.ClipsDescendants then
+			if sheen and sheen.Parent then sheen:Destroy() end
+			sheen = make("Frame", {
+				Size = udim2New(0.32, 0, 2.2, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(-0.2, 0.5),
+				Rotation = 22, BackgroundColor3 = C("Accent"), BackgroundTransparency = 0.88, BorderSizePixel = 0, ZIndex = 0, Parent = f,
+			})
+			make("UIGradient", { Transparency = NumberSequence.new({ kp(0, 1), kp(0.5, 0), kp(1, 1) }), Parent = sheen })
+			tween(sheen, { Position = udim2FromScale(1.2, 0.5), BackgroundTransparency = 1 }, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+			local ref = sheen
+			task.delay(0.45, function() if ref and ref.Parent then ref:Destroy() end end)
+		end
 	end)
 	hit.MouseLeave:Connect(function()
 		tween(f, { BackgroundColor3 = C("Element") })
 		tween(sc, { Scale = 1 }, FAST)
-		if s then tween(s, { Color = C("Stroke"), Transparency = 0.65 }) end
+		if s then tween(s, { Color = C("Stroke"), Transparency = 0.62 }) end
 	end)
 	hit.MouseButton1Down:Connect(function() tween(sc, { Scale = 0.985 }, MICRO) end)
 	hit.MouseButton1Up:Connect(function() tween(sc, { Scale = 1 }, SPRING) end)
@@ -382,14 +489,17 @@ local function ripple(f)
 	local m = UserInputService:GetMouseLocation()
 	local rx = clamp((m.X - absPos.X) / size.X, 0, 1)
 	local ry = clamp((m.Y - absPos.Y) / size.Y, 0, 1)
-	local d = max(size.X, size.Y) * 2.15
+	local d = max(size.X, size.Y) * 2.2
 	local r = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(rx, ry), Size = udim2FromScale(0, 0),
-		BackgroundColor3 = C("Accent"), BackgroundTransparency = 0.78, BorderSizePixel = 0, ZIndex = 0, Parent = f,
+		BackgroundColor3 = C("Accent"), BackgroundTransparency = 0.74, BorderSizePixel = 0, ZIndex = 0, Parent = f,
 	})
 	pill(r)
-	tween(r, { Size = udim2FromScale(d / size.X, d / size.Y), BackgroundTransparency = 1 }, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out))
-	task.delay(0.48, function() if r.Parent then r:Destroy() end end)
+	local ring = make("UIStroke", { Color = C("Accent2"), Thickness = 1.5, Transparency = 0.35, Parent = r })
+	local rInfo = TweenInfo.new(0.46, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	tween(r, { Size = udim2FromScale(d / size.X, d / size.Y), BackgroundTransparency = 1 }, rInfo)
+	tween(ring, { Transparency = 1 }, rInfo)
+	task.delay(0.5, function() if r.Parent then r:Destroy() end end)
 end
 
 local function makeDraggable(handle, target)
@@ -418,7 +528,7 @@ local function makeDraggable(handle, target)
 			dragging = false
 		end
 	end)
-	return { moved = function() return moved end }
+	return { moved = function() return moved end, isDragging = function() return dragging end }
 end
 
 local function fit(w, h)
@@ -456,7 +566,7 @@ local function resolveLogo(image, cb)
 				local isPng = data:sub(1, 4) == "\137PNG"
 				local isJpg = data:sub(1, 3) == "\255\216\255"
 				if isPng or isJpg then
-					local file = "SHub_logo" .. (isPng and ".png" or ".jpg")
+					local file = "Versik_logo" .. (isPng and ".png" or ".jpg")
 					if pcall(writefile, file, data) then
 						local aok, asset = pcall(getcustomasset or getsynasset, file)
 						if aok and asset then assetUrl = asset end
@@ -498,11 +608,279 @@ end
 local function logoTile(parent, size, radius, letter, image, pos, textSize)
 	local logo = make("Frame", { Size = udim2FromOffset(size, size), Position = pos or udim2New(), BorderSizePixel = 0, Parent = parent })
 	bind(logo, "BackgroundColor3", "Accent")
+	accentGradient(logo, 45)
 	round(logo, min(radius, 6))
 	local t = label(logo, letter, { Font = BOLD, Size = textSize or floor(size * 0.54), AlignX = Enum.TextXAlignment.Center, Role = false })
 	reg(function(tt) tween(t, { TextColor3 = onAccent() }, tt) end)
 	logoImage(logo, image, t, radius)
 	return logo, t
+end
+
+--------------------------------------------------------------------------------
+-- Versik "V" Background Emblem Builder (inside Window Body)
+--------------------------------------------------------------------------------
+local VBgStyles = { "Double Wing V", "Geometric Chevron", "Cyber Monogram", "Minimal V" }
+Lib.VBgStyles = VBgStyles
+
+local function buildVersikBackground(body, sideW, TOP_H)
+	local layer = make("Frame", {
+		Name = "VersikBackdrop",
+		Size = udim2New(1, -sideW, 1, -TOP_H),
+		Position = udim2FromOffset(sideW, TOP_H),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = 0,
+		Parent = body,
+	})
+
+	local state = { parts = {}, grads = {}, halo = nil, crest = nil, sub = nil, apex = nil }
+
+	local function clearParts()
+		layer:ClearAllChildren()
+		table.clear(state.parts)
+		table.clear(state.grads)
+		state.halo, state.crest, state.sub, state.apex = nil, nil, nil, nil
+	end
+
+	local function addPart(inst, baseTrans, prop)
+		prop = prop or "BackgroundTransparency"
+		table.insert(state.parts, { inst = inst, base = baseTrans, prop = prop })
+		return inst
+	end
+
+	local function wingBar(parent, xScale, yScale, w, h, rot, baseT, useAccent2)
+		local f = make("Frame", {
+			Size = udim2FromOffset(w, h),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = udim2FromScale(xScale, yScale),
+			Rotation = rot,
+			BackgroundColor3 = WHITE,
+			BorderSizePixel = 0,
+			ZIndex = 0,
+			Parent = parent,
+		})
+		pill(f)
+		local g = make("UIGradient", {
+			Rotation = 90,
+			Transparency = NumberSequence.new({ kp(0, 0.78), kp(0.45, 0.05), kp(0.85, 0), kp(1, 0.35) }),
+			Parent = f,
+		})
+		table.insert(state.grads, { g = g, swap = useAccent2 })
+		addPart(f, baseT)
+		return f
+	end
+
+	function state.rebuild()
+		clearParts()
+		if not UI.look.vBg then
+			layer.Visible = false
+			return
+		end
+		layer.Visible = true
+		local style = UI.look.vBgStyle
+		local u = IsMobile and 0.74 or 1
+
+		-- Soft ambient core glow behind the V
+		local halo = make("ImageLabel", {
+			Image = "rbxassetid://6015897843",
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(49, 49, 450, 450),
+			Size = udim2FromOffset(floor(340 * u), floor(300 * u)),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = udim2FromScale(0.5, 0.52),
+			BackgroundTransparency = 1,
+			ZIndex = 0,
+			Parent = layer,
+		})
+		state.halo = addPart(halo, 0.84, "ImageTransparency")
+
+		local center = make("Frame", {
+			Size = udim2FromOffset(floor(320 * u), floor(280 * u)),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = udim2FromScale(0.5, 0.5),
+			BackgroundTransparency = 1,
+			ZIndex = 0,
+			Parent = layer,
+		})
+		state.crest = center
+		local crestScale = make("UIScale", { Scale = 1, Parent = center })
+		state.crestScale = crestScale
+
+		if style == "Double Wing V" then
+			-- Primary outer V wings
+			wingBar(center, 0.34, 0.48, floor(18 * u), floor(235 * u), -27, 0.68, false)
+			wingBar(center, 0.66, 0.48, floor(18 * u), floor(235 * u), 27, 0.68, true)
+			-- Inner sharp V chevron
+			wingBar(center, 0.395, 0.40, floor(9 * u), floor(168 * u), -27, 0.56, true)
+			wingBar(center, 0.605, 0.40, floor(9 * u), floor(168 * u), 27, 0.56, false)
+			-- Upper flared wing accents
+			wingBar(center, 0.21, 0.27, floor(6 * u), floor(96 * u), -48, 0.76, false)
+			wingBar(center, 0.79, 0.27, floor(6 * u), floor(96 * u), 48, 0.76, true)
+			-- Glowing diamond vertex at V bottom
+			local apex = make("Frame", {
+				Size = udim2FromOffset(floor(16 * u), floor(16 * u)),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(0.5, 0.845),
+				Rotation = 45,
+				BorderSizePixel = 0,
+				ZIndex = 0,
+				Parent = center,
+			})
+			round(apex, 3)
+			state.apex = addPart(apex, 0.45)
+			local sub = make("TextLabel", {
+				Size = udim2FromOffset(floor(220 * u), 18),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(0.5, 0.94),
+				BackgroundTransparency = 1,
+				Text = "V  E  R  S  I  K",
+				Font = BOLD,
+				TextSize = floor(11 * u),
+				ZIndex = 0,
+				Parent = center,
+			})
+			state.sub = addPart(sub, 0.74, "TextTransparency")
+
+		elseif style == "Geometric Chevron" then
+			for i = 1, 3 do
+				local spread = 0.13 + i * 0.065
+				local y = 0.28 + i * 0.12
+				local len = floor((115 + i * 38) * u)
+				local thick = floor(max(4, (14 - i * 3)) * u)
+				wingBar(center, 0.5 - spread, y, thick, len, -30, 0.56 + i * 0.08, i % 2 == 0)
+				wingBar(center, 0.5 + spread, y, thick, len, 30, 0.56 + i * 0.08, i % 2 == 1)
+			end
+			local ring = make("Frame", {
+				Size = udim2FromOffset(floor(230 * u), floor(230 * u)),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(0.5, 0.48),
+				BackgroundTransparency = 1,
+				Parent = center,
+			})
+			pill(ring)
+			local rs = make("UIStroke", { Thickness = 1.2, Parent = ring })
+			state.ringStroke = rs
+			addPart(rs, 0.82, "Transparency")
+
+		elseif style == "Cyber Monogram" then
+			for i = 1, 7 do
+				local gl = make("Frame", {
+					Size = udim2New(1, 0, 0, 1),
+					Position = udim2FromScale(0, i / 8),
+					BorderSizePixel = 0,
+					ZIndex = 0,
+					Parent = layer,
+				})
+				table.insert(state.grads, { frame = gl })
+				addPart(gl, 0.91)
+			end
+			wingBar(center, 0.35, 0.47, floor(22 * u), floor(228 * u), -26, 0.64, false)
+			wingBar(center, 0.65, 0.47, floor(22 * u), floor(228 * u), 26, 0.64, true)
+			local slash = wingBar(center, 0.52, 0.46, floor(4 * u), floor(260 * u), 26, 0.52, true)
+			slash.ZIndex = 0
+			local sub = make("TextLabel", {
+				Size = udim2FromOffset(floor(260 * u), 22),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(0.5, 0.14),
+				BackgroundTransparency = 1,
+				Text = "// VERSIK SYSTEM //",
+				Font = Enum.Font.Code,
+				TextSize = floor(11 * u),
+				ZIndex = 0,
+				Parent = center,
+			})
+			state.sub = addPart(sub, 0.72, "TextTransparency")
+
+		else -- Minimal V
+			local bigV = make("TextLabel", {
+				Size = udim2FromOffset(floor(280 * u), floor(280 * u)),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Text = "V",
+				Font = Enum.Font.GothamBlack,
+				TextSize = floor(220 * u),
+				TextColor3 = WHITE,
+				ZIndex = 0,
+				Parent = center,
+			})
+			local vg = make("UIGradient", { Rotation = 55, Parent = bigV })
+			table.insert(state.grads, { g = vg, swap = false })
+			addPart(bigV, 0.72, "TextTransparency")
+		end
+
+		state.paint()
+		state.applyOpacity(0)
+	end
+
+	function state.paint()
+		local a1, a2 = C("Accent"), C("Accent2")
+		if state.halo and state.halo.Parent then state.halo.ImageColor3 = a1 end
+		if state.apex and state.apex.Parent then state.apex.BackgroundColor3 = a2 end
+		if state.sub and state.sub.Parent then state.sub.TextColor3 = a1 end
+		if state.ringStroke and state.ringStroke.Parent then state.ringStroke.Color = a1 end
+		for _, item in ipairs(state.grads) do
+			if item.g and item.g.Parent then
+				item.g.Color = item.swap and ColorSequence.new(a2, a1) or ColorSequence.new(a1, a2)
+			elseif item.frame and item.frame.Parent then
+				item.frame.BackgroundColor3 = a1
+			end
+		end
+	end
+
+	function state.applyOpacity(pulse)
+		local mult = clamp(UI.look.vBgOpacity + (pulse or 0), 0, 1)
+		for _, p in ipairs(state.parts) do
+			if p.inst and p.inst.Parent then
+				local alpha = (1 - p.base) * mult
+				p.inst[p.prop] = clamp(1 - alpha, 0, 1)
+			end
+		end
+	end
+
+	local sparkAcc = 0
+	function state.step(dt, clock)
+		if not UI.look.vBg or not layer.Visible then return end
+		if UI.look.vBgAnim then
+			local wave = sin(clock * 1.6)
+			if state.crestScale and state.crestScale.Parent then
+				state.crestScale.Scale = 1 + wave * 0.022
+			end
+			if state.crest and state.crest.Parent then
+				state.crest.Position = udim2New(0.5, 0, 0.5, floor(sin(clock * 1.1) * 4))
+			end
+			state.applyOpacity(wave * 0.06)
+
+			sparkAcc += dt
+			if sparkAcc >= 0.28 and state.crest and state.crest.Parent then
+				sparkAcc = 0
+				local sp = make("Frame", {
+					Size = udim2FromOffset(random(3, 5), random(3, 5)),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = udim2FromScale(0.32 + random() * 0.36, 0.62 + random() * 0.22),
+					BackgroundColor3 = (random() < 0.5) and C("Accent") or C("Accent2"),
+					BackgroundTransparency = clamp(1 - 0.55 * UI.look.vBgOpacity, 0.2, 0.95),
+					BorderSizePixel = 0,
+					ZIndex = 0,
+					Parent = state.crest,
+				})
+				pill(sp)
+				local driftX = (random() - 0.5) * 0.14
+				tween(sp, {
+					Position = udim2FromScale(sp.Position.X.Scale + driftX, sp.Position.Y.Scale - (0.18 + random() * 0.16)),
+					BackgroundTransparency = 1,
+					Size = udim2FromOffset(0, 0),
+				}, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
+				task.delay(1.15, function() if sp.Parent then sp:Destroy() end end)
+			end
+		else
+			state.applyOpacity(0)
+		end
+	end
+
+	reg(function() state.paint() end)
+	state.rebuild()
+	return state
 end
 
 --------------------------------------------------------------------------------
@@ -533,12 +911,11 @@ function Section:AddCard(o)
 	o = o or {}
 	local f = make("Frame", { Size = udim2New(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, LayoutOrder = nextOrder(self.Frame), Parent = self.Frame })
 	bind(f, "BackgroundColor3", "Element")
-	f.BackgroundTransparency = 1 - State.Opacity
-	table.insert(glassList, f)
+	registerGlass(f, 0.94)
 	round(f, 5)
 	local st = outline(f, "Stroke")
-	st.Transparency = 0.65
-	local bar = make("Frame", { Size = udim2New(0, 2, 1, -14), Position = udim2FromOffset(7, 7), BorderSizePixel = 0, Parent = f })
+	st.Transparency = 0.62
+	local bar = make("Frame", { Size = udim2New(0, 2.5, 1, -14), Position = udim2FromOffset(7, 7), BorderSizePixel = 0, Parent = f })
 	pill(bar)
 	if o.Color then bar.BackgroundColor3 = o.Color else bind(bar, "BackgroundColor3", "Accent") end
 	local inner = make("Frame", { Size = udim2New(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = f })
@@ -632,13 +1009,16 @@ function Section:AddToggle(o)
 	if o.Desc then label(f, o.Desc, { Box = udim2New(1, -58, 0, 13), Pos = udim2FromOffset(10, 22), Size = 10, Role = "SubText" }) end
 	local trackF = make("Frame", { Size = udim2FromOffset(34, 17), Position = udim2New(1, -44, 0.5, -8.5), BorderSizePixel = 0, Parent = f })
 	pill(trackF)
+	local trackGrad = make("UIGradient", { Rotation = 0, Enabled = state, Parent = trackF })
 	local knob = make("Frame", {
 		Size = udim2FromOffset(13, 13), AnchorPoint = Vector2.new(0, 0.5), BorderSizePixel = 0, BackgroundColor3 = c(250, 250, 252),
 		Position = state and udim2New(0, 19, 0.5, 0) or udim2New(0, 2, 0.5, 0), ZIndex = 2, Parent = trackF,
 	})
 	pill(knob)
 	local function paint(t)
-		tween(trackF, { BackgroundColor3 = state and C("Accent") or C("Stroke") }, t)
+		trackGrad.Enabled = state
+		if state then trackGrad.Color = ColorSequence.new(C("Accent"), C("Accent"):Lerp(C("Accent2"), 0.45)) end
+		tween(trackF, { BackgroundColor3 = state and WHITE or C("Stroke") }, t)
 		tween(knob, { BackgroundColor3 = state and onAccent() or c(220, 220, 228) }, t)
 	end
 	reg(paint)
@@ -683,9 +1063,9 @@ function Section:AddSlider(o)
 	local tr = make("Frame", { Size = udim2New(1, -20, 0, IsMobile and 5 or 4), Position = udim2FromOffset(10, 31), BorderSizePixel = 0, Parent = f })
 	pill(tr)
 	bind(tr, "BackgroundColor3", "Stroke")
-	local fill = make("Frame", { Size = udim2FromScale(0, 1), BorderSizePixel = 0, Parent = tr })
+	local fill = make("Frame", { Size = udim2FromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, Parent = tr })
 	pill(fill)
-	bind(fill, "BackgroundColor3", "Accent")
+	accentGradient(fill, 0)
 	local kSz = IsMobile and 14 or 11
 	local knob = make("Frame", { Size = udim2FromOffset(kSz, kSz), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(1, 0.5), BorderSizePixel = 0, BackgroundColor3 = WHITE, ZIndex = 2, Parent = fill })
 	pill(knob)
@@ -905,6 +1285,8 @@ function Section:AddDropdown(o)
 		options = newOpts or {}
 		if not keep then
 			if multi then current = {} else current = options[1] end
+		elseif not multi and current ~= nil and not table.find(options, current) then
+			current = options[1]
 		end
 		obj._changed(true)
 		if open then
@@ -935,7 +1317,8 @@ function Section:AddColorPicker(o)
 
 	local head = card(container, ROW_H)
 	head.LayoutOrder = 1
-	label(head, o.Name, { Box = udim2New(1, -56, 1, 0), Pos = udim2FromOffset(10, 0) })
+	label(head, o.Name, { Box = udim2New(1, -96, 1, 0), Pos = udim2FromOffset(10, 0) })
+	local hexPreview = label(head, "", { Box = udim2FromOffset(54, ROW_H), Pos = udim2New(1, -92, 0, 0), AlignX = Enum.TextXAlignment.Right, Role = "SubText", Size = 10 })
 	local swatch = make("Frame", { Size = udim2FromOffset(24, 15), Position = udim2New(1, -34, 0.5, -7.5), BorderSizePixel = 0, BackgroundColor3 = Color3.fromHSV(h, s, v), Parent = head })
 	round(swatch, 4)
 	outline(swatch, "Stroke")
@@ -983,11 +1366,13 @@ function Section:AddColorPicker(o)
 
 	local function apply(silent)
 		local col = Color3.fromHSV(h, s, v)
+		local hx = "#" .. string.upper(col:ToHex())
 		swatch.BackgroundColor3 = col
+		hexPreview.Text = hx
 		sv.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
 		svCursor.Position = udim2FromScale(s, 1 - v)
 		hueCursor.Position = udim2FromScale(0.5, h)
-		if not hex:IsFocused() then hex.Text = "#" .. string.upper(col:ToHex()) end
+		if not hex:IsFocused() then hex.Text = hx end
 		if not silent and o.Callback then o.Callback(col) end
 	end
 	apply(true)
@@ -1111,9 +1496,9 @@ function Section:AddProgress(o)
 	local tr = make("Frame", { Size = udim2New(1, -20, 0, 4), Position = udim2FromOffset(10, 26), BorderSizePixel = 0, Parent = f })
 	pill(tr)
 	bind(tr, "BackgroundColor3", "Stroke")
-	local fill = make("Frame", { Size = udim2FromScale(0, 1), BorderSizePixel = 0, Parent = tr })
+	local fill = make("Frame", { Size = udim2FromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, Parent = tr })
 	pill(fill)
-	bind(fill, "BackgroundColor3", "Accent")
+	accentGradient(fill, 0)
 	local obj = {}
 	function obj.Set(x)
 		value = clamp(tonumber(x) or 0, 0, maxV)
@@ -1132,68 +1517,122 @@ function Section:AddThemeGallery(o)
 	local cols = IsMobile and 2 or 3
 	make("UIGridLayout", { CellSize = udim2New(1 / cols, -4, 0, 32), CellPadding = udim2FromOffset(5, 5), SortOrder = Enum.SortOrder.LayoutOrder, Parent = wrap })
 	local tiles = {}
-	for i, name in ipairs(ThemeNames) do
-		local th = Themes[name]
-		if th then
-			local t = make("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = th.Surface or c(20, 20, 24), BorderSizePixel = 0, LayoutOrder = i, Parent = wrap })
-			make("UICorner", { CornerRadius = UDim.new(0, 5), Parent = t })
-			local ts = make("UIScale", { Scale = 1, Parent = t })
-			local st = make("UIStroke", { Thickness = 1, Color = th.Stroke or c(60, 60, 70), ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = t })
-			local dot = make("Frame", { Size = udim2FromOffset(7, 7), Position = udim2New(0, 7, 0.5, -3.5), BorderSizePixel = 0, BackgroundColor3 = th.Accent or WHITE, Parent = t })
-			pill(dot)
-			local dot2 = make("Frame", { Size = udim2FromOffset(4, 4), Position = udim2New(0, 12, 0.5, 0), BorderSizePixel = 0, BackgroundColor3 = th.Accent2 or th.Accent or WHITE, Parent = t })
-			pill(dot2)
-			make("TextLabel", {
-				Size = udim2New(1, -22, 1, 0), Position = udim2FromOffset(20, 0), BackgroundTransparency = 1, Text = name,
-				Font = FONT, TextSize = 10, TextColor3 = th.Text or WHITE, TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd, Parent = t,
-			})
-			t.MouseEnter:Connect(function() tween(t, { BackgroundColor3 = th.Hover or th.Element }); tween(ts, { Scale = 1.03 }, FAST) end)
-			t.MouseLeave:Connect(function() tween(t, { BackgroundColor3 = th.Surface }); tween(ts, { Scale = 1 }, FAST) end)
-			t.MouseButton1Down:Connect(function() tween(ts, { Scale = 0.96 }, MICRO) end)
-			t.MouseButton1Up:Connect(function() tween(ts, { Scale = 1.03 }, SPRING) end)
-			t.MouseButton1Click:Connect(function() if o.Callback then o.Callback(name) end end)
-			tiles[name] = { st = st, base = th.Stroke or c(60, 60, 70) }
+
+	local function paintSelected()
+		for name, e in pairs(tiles) do
+			if e.st and e.st.Parent then
+				local sel = name == State.Theme
+				e.st.Thickness = sel and 1.6 or 1
+				e.st.Color = sel and C("Accent") or e.base
+				e.st.Transparency = sel and 0 or 0.45
+			end
 		end
 	end
-	reg(function()
-		for name, e in pairs(tiles) do
-			local sel = name == State.Theme
-			e.st.Thickness = sel and 1.6 or 1
-			e.st.Color = sel and C("Accent") or e.base
-			e.st.Transparency = sel and 0 or 0.45
+
+	local function populate()
+		for _, ch in ipairs(wrap:GetChildren()) do
+			if ch:IsA("TextButton") then ch:Destroy() end
 		end
+		table.clear(tiles)
+		for i, name in ipairs(ThemeNames) do
+			local th = Themes[name]
+			if th then
+				local t = make("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = th.Surface or c(20, 20, 24), BorderSizePixel = 0, LayoutOrder = i, Parent = wrap })
+				make("UICorner", { CornerRadius = UDim.new(0, 5), Parent = t })
+				local ts = make("UIScale", { Scale = 1, Parent = t })
+				local st = make("UIStroke", { Thickness = 1, Color = th.Stroke or c(60, 60, 70), ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = t })
+				local dot = make("Frame", { Size = udim2FromOffset(7, 7), Position = udim2New(0, 7, 0.5, -3.5), BorderSizePixel = 0, BackgroundColor3 = th.Accent or WHITE, Parent = t })
+				pill(dot)
+				local dot2 = make("Frame", { Size = udim2FromOffset(4, 4), Position = udim2New(0, 12, 0.5, 0), BorderSizePixel = 0, BackgroundColor3 = th.Accent2 or th.Accent or WHITE, Parent = t })
+				pill(dot2)
+				make("TextLabel", {
+					Size = udim2New(1, -22, 1, 0), Position = udim2FromOffset(20, 0), BackgroundTransparency = 1, Text = name,
+					Font = FONT, TextSize = 10, TextColor3 = th.Text or WHITE, TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd, Parent = t,
+				})
+				t.MouseEnter:Connect(function() tween(t, { BackgroundColor3 = th.Hover or th.Element }); tween(ts, { Scale = 1.03 }, FAST) end)
+				t.MouseLeave:Connect(function() tween(t, { BackgroundColor3 = th.Surface }); tween(ts, { Scale = 1 }, FAST) end)
+				t.MouseButton1Down:Connect(function() tween(ts, { Scale = 0.96 }, MICRO) end)
+				t.MouseButton1Up:Connect(function() tween(ts, { Scale = 1.03 }, SPRING) end)
+				t.MouseButton1Click:Connect(function() if o.Callback then o.Callback(name) end end)
+				tiles[name] = { st = st, base = th.Stroke or c(60, 60, 70) }
+			end
+		end
+		paintSelected()
+	end
+
+	populate()
+	reg(paintSelected)
+	table.insert(galleryHooks, function()
+		if wrap.Parent then populate() end
 	end)
 	indexItem(self, wrap, "theme gallery " .. table.concat(ThemeNames, " "))
-	return wrap
+	return { Frame = wrap, Rebuild = populate }
 end
 
 --------------------------------------------------------------------------------
--- window
+-- window & custom theme management
 --------------------------------------------------------------------------------
-function Lib:AddTheme(name, colors)
+function Lib:AddTheme(name, colors, isCustom)
+	if type(name) ~= "string" or name == "" or type(colors) ~= "table" then return false end
 	if not Themes[name] then table.insert(ThemeNames, name) end
 	Themes[name] = colors
+	if isCustom and not BuiltInThemes[name] then
+		CustomThemes[name] = colors
+		saveSoon()
+	end
+	fireGalleryHooks()
+	return true
+end
+
+function Lib:RemoveCustomTheme(name)
+	if not CustomThemes[name] or BuiltInThemes[name] then return false end
+	CustomThemes[name] = nil
+	Themes[name] = nil
+	local idx = table.find(ThemeNames, name)
+	if idx then table.remove(ThemeNames, idx) end
+	if State.Theme == name and Registry.window then
+		Registry.window:SetTheme("Versik")
+	end
+	fireGalleryHooks()
+	saveSoon()
+	return true
 end
 
 local KindColor = { Success = c(64, 196, 124), Warning = c(235, 178, 58), Error = c(228, 76, 76) }
 local KindGlyph = { Info = "i", Success = "✓", Warning = "!", Error = "×" }
+
+local function isCharacterMoving()
+	local char = LocalPlayer.Character
+	if not char then return false end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.MoveDirection.Magnitude > 0.05 then return true end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		local vel = hrp.AssemblyLinearVelocity
+		local horiz = sqrt(vel.X * vel.X + vel.Z * vel.Z)
+		if horiz > 1.5 or abs(vel.Y) > 2.5 then return true end
+	end
+	return false
+end
 
 function Lib:CreateWindow(cfg)
 	cfg = cfg or {}
 	if cfg.Image == nil or cfg.Image == "" then cfg.Image = LOGO_URL end
 
 	for _, con in ipairs(conns) do con:Disconnect() end
-	table.clear(conns); table.clear(refreshers); table.clear(corners); table.clear(glassList); table.clear(spinners)
+	table.clear(conns); table.clear(refreshers); table.clear(corners); table.clear(glassList); table.clear(spinners); table.clear(galleryHooks)
 	for _, g in ipairs(Registry.extra) do pcall(function() g:Destroy() end) end
 	table.clear(Registry.extra)
 	table.clear(Registry.built)
-	for _, name in ipairs({ "SHub", "SHubFX", "SHubFXTop", "SHubHUD" }) do
+	for _, name in ipairs({ "SHub", "SHubFX", "SHubFXTop", "SHubHUD", "VersikUI", "VersikFX", "VersikFXTop", "VersikHUD" }) do
 		local existing = PlayerGui:FindFirstChild(name)
 		if existing then existing:Destroy() end
 	end
-	local oldBlur = Lighting:FindFirstChild("SHubBlur")
-	if oldBlur then oldBlur:Destroy() end
+	for _, bName in ipairs({ "SHubBlur", "VersikBlur" }) do
+		local oldBlur = Lighting:FindFirstChild(bName)
+		if oldBlur then oldBlur:Destroy() end
+	end
 
 	local L = UI.look
 	if L.theme ~= "" and Themes[L.theme] then State.Theme = L.theme
@@ -1209,20 +1648,21 @@ function Lib:CreateWindow(cfg)
 	end
 
 	local key = cfg.Key or Enum.KeyCode.RightShift
-	local letter = cfg.Letter or "S"
-	local title = cfg.Title or "S Hub"
-	local W, H = IsMobile and 530 or 720, IsMobile and 315 or 430
-	local TOP_H = IsMobile and 40 or 42
-	local visible, alive = true, true
+	local letter = cfg.Letter or "V"
+	local title = cfg.Title or "Versik"
+	local W, H = IsMobile and 540 or 736, IsMobile and 320 or 442
+	local TOP_H = IsMobile and 40 or 44
+	local visible, alive, transitioning = true, true, true
+	local curMoveFade = 0
 	local Window = {}
 	local themeHooks = {}
 
 	local function baseScale() return State.Scale * fit(W, H) end
 
-	local gui = make("ScreenGui", { Name = "SHub", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
+	local gui = make("ScreenGui", { Name = "VersikUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
 	Window.Gui = gui
 
-	local blur = make("BlurEffect", { Name = "SHubBlur", Size = 0, Enabled = true, Parent = Lighting })
+	local blur = make("BlurEffect", { Name = "VersikBlur", Size = 0, Enabled = true, Parent = Lighting })
 	table.insert(Registry.extra, blur)
 
 	local holder = make("Frame", { Name = "Holder", Size = udim2FromOffset(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 2, Parent = gui })
@@ -1230,52 +1670,60 @@ function Lib:CreateWindow(cfg)
 
 	local glowImg = make("ImageLabel", {
 		Name = "Glow", Image = "rbxassetid://6015897843", ImageTransparency = 1, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450),
-		Size = udim2New(1, 76, 1, 76), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 0, Parent = holder,
+		Size = udim2New(1, 84, 1, 84), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 0, Parent = holder,
 	})
 	bind(glowImg, "ImageColor3", "Accent")
 	local shadow = make("ImageLabel", {
 		Name = "Shadow", Image = "rbxassetid://6015897843", ImageColor3 = c(0, 0, 0), ImageTransparency = 1, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450),
-		Size = udim2New(1, 42, 1, 42), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2New(0.5, 0, 0.5, 4), BackgroundTransparency = 1, ZIndex = 0, Parent = holder,
+		Size = udim2New(1, 44, 1, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2New(0.5, 0, 0.5, 5), BackgroundTransparency = 1, ZIndex = 0, Parent = holder,
 	})
 
 	local body = make("CanvasGroup", { Name = "Body", Size = udim2FromScale(1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 1, Parent = holder })
 	bind(body, "BackgroundColor3", "Background")
-	table.insert(glassList, body)
-	round(body, 7)
+	registerGlass(body, 1)
+	round(body, 8)
 
 	local border = make("Frame", { Name = "Border", Size = udim2FromScale(1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3, Parent = holder })
-	round(border, 7)
-	local borderStroke = spinStroke(border, 1.2)
+	round(border, 8)
+	local borderStroke = spinStroke(border, 1.35)
 	borderStroke.Transparency = 1
 
 	local wash = make("Frame", { Name = "Wash", Size = udim2FromScale(1, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 0, Parent = body })
-	round(wash, 7)
+	round(wash, 8)
 	local washGrad = accentGradient(wash, 35)
-	washGrad.Transparency = NumberSequence.new({ kp(0, 0.92), kp(0.45, 0.98), kp(1, 1) })
+	washGrad.Transparency = NumberSequence.new({ kp(0, 0.90), kp(0.48, 0.97), kp(1, 1) })
 	wash.Visible = UI.look.glow
 
+	local sideW = IsMobile and 122 or 152
+	local vBackdrop = buildVersikBackground(body, sideW, TOP_H)
+
 	local function extras(show, info)
-		tween(shadow, { ImageTransparency = show and 0.45 or 1 }, info)
-		tween(glowImg, { ImageTransparency = (show and UI.look.glow) and 0.88 or 1 }, info)
-		tween(borderStroke, { Transparency = show and (UI.look.border and 0.15 or 0.35) or 1 }, info)
+		local mf = show and curMoveFade or 0
+		tween(shadow, { ImageTransparency = show and clamp(0.42 + mf * 0.42, 0, 1) or 1 }, info)
+		tween(glowImg, { ImageTransparency = (show and UI.look.glow) and clamp(0.84 + mf * 0.14, 0, 1) or 1 }, info)
+		tween(borderStroke, { Transparency = show and clamp((UI.look.border and 0.12 or 0.35) + mf * 0.55, 0, 1) or 1 }, info)
 		tween(blur, { Size = (show and UI.look.blur) and 12 or 0 }, info)
 	end
 
 	local launcher, launchScale
 	local function setVisible(v)
 		visible = v
+		transitioning = true
 		if v then
 			holder.Visible = true
 			launcher.Visible = false
 			scaler.Scale = baseScale() * 0.94
 			tween(scaler, { Scale = baseScale() }, SPRING)
-			tween(body, { GroupTransparency = 0 }, SLOW)
+			tween(body, { GroupTransparency = curMoveFade }, SLOW)
 			extras(true, SLOW)
+			task.delay(0.26, function()
+				if alive and visible then transitioning = false end
+			end)
 		else
 			tween(scaler, { Scale = baseScale() * 0.94 }, FAST)
 			tween(body, { GroupTransparency = 1 }, FAST)
 			extras(false, FAST)
-			task.delay(0.15, function()
+			task.delay(0.16, function()
 				if alive and not visible then
 					holder.Visible = false
 					launcher.Visible = true
@@ -1303,31 +1751,34 @@ function Lib:CreateWindow(cfg)
 		end)
 	end
 
-	local top = make("Frame", { Size = udim2New(1, 0, 0, TOP_H), BackgroundTransparency = 1, Parent = body })
-	local _, logoText = logoTile(top, 22, 5, letter, cfg.Image, udim2FromOffset(11, floor((TOP_H - 22) / 2)), 12)
+	local top = make("Frame", { Size = udim2New(1, 0, 0, TOP_H), BackgroundTransparency = 1, ZIndex = 2, Parent = body })
+	local _, logoText = logoTile(top, 24, 6, letter, cfg.Image, udim2FromOffset(11, floor((TOP_H - 24) / 2)), 13)
 	local titleW = IsMobile and 130 or 200
-	local titleL = label(top, title, { Font = BOLD, Size = 13, Box = udim2FromOffset(titleW, 16), Pos = udim2FromOffset(40, 6) })
+	local titleL = label(top, title, { Font = BOLD, Size = 13, Box = udim2FromOffset(titleW, 16), Pos = udim2FromOffset(42, 7), Z = 2 })
 	titleL.TextTruncate = Enum.TextTruncate.AtEnd
-	local subL = label(top, cfg.Subtitle or (IsMobile and "Mobile" or "Universal"), { Size = 10, Role = "SubText", Box = udim2FromOffset(titleW, 13), Pos = udim2FromOffset(40, 21) })
+	local subL = label(top, cfg.Subtitle or (IsMobile and "Versik Mobile" or "Versik Edition"), { Size = 10, Role = "SubText", Box = udim2FromOffset(titleW, 13), Pos = udim2FromOffset(42, 23), Z = 2 })
 	subL.TextTruncate = Enum.TextTruncate.AtEnd
 
-	local topLine = make("Frame", { Size = udim2New(1, 0, 0, 1), Position = udim2FromOffset(0, TOP_H), BorderSizePixel = 0, BackgroundTransparency = 0.45, Parent = body })
+	local topLine = make("Frame", { Size = udim2New(1, 0, 0, 1), Position = udim2FromOffset(0, TOP_H), BorderSizePixel = 0, BackgroundTransparency = 0.45, ZIndex = 2, Parent = body })
 	bind(topLine, "BackgroundColor3", "Stroke")
+	local topBeam = make("Frame", { Size = udim2New(0.28, 0, 0, 1.5), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.2, 0.5), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 3, Parent = topLine })
+	local topBeamGrad = accentGradient(topBeam, 0)
+	topBeamGrad.Transparency = NumberSequence.new({ kp(0, 1), kp(0.5, 0.1), kp(1, 1) })
 
-	local searchW = IsMobile and 125 or 175
-	local search = make("Frame", { Size = udim2FromOffset(searchW, 24), Position = udim2New(1, -(searchW + 100), 0, floor((TOP_H - 24) / 2)), BorderSizePixel = 0, Parent = top })
+	local searchW = IsMobile and 125 or 178
+	local search = make("Frame", { Size = udim2FromOffset(searchW, 24), Position = udim2New(1, -(searchW + 100), 0, floor((TOP_H - 24) / 2)), BorderSizePixel = 0, ZIndex = 2, Parent = top })
 	bind(search, "BackgroundColor3", "Surface")
 	round(search, 5)
 	local searchStroke = outline(search, "Stroke")
 	searchStroke.Transparency = 0.45
-	local glass = make("Frame", { Size = udim2FromOffset(7, 7), Position = udim2FromOffset(9, 7), BackgroundTransparency = 1, Parent = search })
+	local glass = make("Frame", { Size = udim2FromOffset(7, 7), Position = udim2FromOffset(9, 7), BackgroundTransparency = 1, ZIndex = 2, Parent = search })
 	pill(glass)
 	outline(glass, "SubText", 1.3)
-	local handle = make("Frame", { Size = udim2FromOffset(2, 4), Position = udim2FromOffset(16, 13), Rotation = -45, BorderSizePixel = 0, Parent = search })
+	local handle = make("Frame", { Size = udim2FromOffset(2, 4), Position = udim2FromOffset(16, 13), Rotation = -45, BorderSizePixel = 0, ZIndex = 2, Parent = search })
 	bind(handle, "BackgroundColor3", "SubText")
 	local sBox = make("TextBox", {
 		Size = udim2New(1, -28, 1, 0), Position = udim2FromOffset(24, 0), BackgroundTransparency = 1, Text = "", PlaceholderText = "Search...",
-		ClearTextOnFocus = false, Font = FONT, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true, Parent = search,
+		ClearTextOnFocus = false, Font = FONT, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true, ZIndex = 2, Parent = search,
 	})
 	bind(sBox, "TextColor3", "Text")
 	bind(sBox, "PlaceholderColor3", "SubText")
@@ -1341,7 +1792,7 @@ function Lib:CreateWindow(cfg)
 	end)
 
 	local function winBtn(x, draw, cb, danger)
-		local b = make("TextButton", { Size = udim2FromOffset(24, 24), Position = udim2New(1, x, 0, floor((TOP_H - 24) / 2)), Text = "", AutoButtonColor = false, BorderSizePixel = 0, Parent = top })
+		local b = make("TextButton", { Size = udim2FromOffset(24, 24), Position = udim2New(1, x, 0, floor((TOP_H - 24) / 2)), Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 2, Parent = top })
 		bind(b, "BackgroundColor3", "Surface")
 		round(b, 5)
 		local bsc = make("UIScale", { Scale = 1, Parent = b })
@@ -1364,7 +1815,7 @@ function Lib:CreateWindow(cfg)
 		return b
 	end
 	local function bar(parent, w, rot)
-		local f = make("Frame", { Size = udim2FromOffset(w, 1.5), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), Rotation = rot or 0, BorderSizePixel = 0, Parent = parent })
+		local f = make("Frame", { Size = udim2FromOffset(w, 1.5), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), Rotation = rot or 0, BorderSizePixel = 0, ZIndex = 2, Parent = parent })
 		pill(f)
 		bind(f, "BackgroundColor3", "SubText")
 		return f
@@ -1373,7 +1824,7 @@ function Lib:CreateWindow(cfg)
 	function Window:Dialog(o)
 		o = o or {}
 		local overlay = make("TextButton", { Name = "Dialog", Text = "", AutoButtonColor = false, Size = udim2FromScale(1, 1), BackgroundColor3 = c(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50, Parent = body })
-		round(overlay, 7)
+		round(overlay, 8)
 		local box = make("CanvasGroup", { Size = udim2FromOffset(min(300, W - 40), 0), AutomaticSize = Enum.AutomaticSize.Y, AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 51, Parent = overlay })
 		bind(box, "BackgroundColor3", "Surface")
 		round(box, 6)
@@ -1432,7 +1883,7 @@ function Lib:CreateWindow(cfg)
 	winBtn(-34, function(b) return { bar(b, 10, 45), bar(b, 10, -45) } end, askClose, true)
 	winBtn(-62, function(b) return { bar(b, 10, 0) } end, function() setVisible(false) end)
 	winBtn(-90, function(b)
-		local dot = make("Frame", { Size = udim2FromOffset(9, 9), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, Parent = b })
+		local dot = make("Frame", { Size = udim2FromOffset(9, 9), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, ZIndex = 2, Parent = b })
 		pill(dot)
 		bind(dot, "BackgroundColor3", "Accent")
 		return {}
@@ -1442,12 +1893,11 @@ function Lib:CreateWindow(cfg)
 	end)
 	makeDraggable(top, holder)
 
-	local sideW = IsMobile and 120 or 148
-	local side = make("Frame", { Size = udim2New(0, sideW, 1, -(TOP_H + 1)), Position = udim2FromOffset(0, TOP_H + 1), BorderSizePixel = 0, Parent = body })
+	local side = make("Frame", { Size = udim2New(0, sideW, 1, -(TOP_H + 1)), Position = udim2FromOffset(0, TOP_H + 1), BorderSizePixel = 0, ZIndex = 1, Parent = body })
 	bind(side, "BackgroundColor3", "Surface")
-	side.BackgroundTransparency = 0.15
+	side.BackgroundTransparency = 0.22
 
-	local sideBorder = make("Frame", { Size = udim2New(0, 1, 1, -(TOP_H + 1)), Position = udim2FromOffset(sideW, TOP_H + 1), BorderSizePixel = 0, BackgroundTransparency = 0.45, Parent = body })
+	local sideBorder = make("Frame", { Size = udim2New(0, 1, 1, -(TOP_H + 1)), Position = udim2FromOffset(sideW, TOP_H + 1), BorderSizePixel = 0, BackgroundTransparency = 0.45, ZIndex = 2, Parent = body })
 	bind(sideBorder, "BackgroundColor3", "Stroke")
 
 	local pcardH = IsMobile and 38 or 42
@@ -1481,7 +1931,7 @@ function Lib:CreateWindow(cfg)
 		if ok and avatar.Parent then avatar.Image = img end
 	end)
 
-	local pages = make("Frame", { Size = udim2New(1, -(sideW + 18), 1, -(TOP_H + 14)), Position = udim2FromOffset(sideW + 10, TOP_H + 8), BackgroundTransparency = 1, ClipsDescendants = true, Parent = body })
+	local pages = make("Frame", { Size = udim2New(1, -(sideW + 18), 1, -(TOP_H + 14)), Position = udim2FromOffset(sideW + 10, TOP_H + 8), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = body })
 
 	local query = ""
 	local currentTab
@@ -1518,9 +1968,9 @@ function Lib:CreateWindow(cfg)
 		local btn = make("TextButton", { Size = udim2New(1, 0, 0, tabH), Text = "", AutoButtonColor = false, BorderSizePixel = 0, BackgroundTransparency = 1, LayoutOrder = #tabs + 1, ClipsDescendants = true, Parent = tabsFrame })
 		bind(btn, "BackgroundColor3", "Element")
 		round(btn, 5)
-		local ind = make("Frame", { Size = udim2FromOffset(2, 0), AnchorPoint = Vector2.new(0, 0.5), Position = udim2New(0, 4, 0.5, 0), BorderSizePixel = 0, ZIndex = 3, Parent = btn })
+		local ind = make("Frame", { Size = udim2FromOffset(2.5, 0), AnchorPoint = Vector2.new(0, 0.5), Position = udim2New(0, 4, 0.5, 0), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 3, Parent = btn })
 		pill(ind)
-		bind(ind, "BackgroundColor3", "Accent")
+		accentGradient(ind, 90)
 
 		local x = 11
 		local iconObj, iconIsImg, iconScale
@@ -1541,9 +1991,9 @@ function Lib:CreateWindow(cfg)
 			local s = tab.selected
 			local txt = s and C("Text") or (tab.hov and C("Text") or C("SubText"))
 			lbl.Font = s and BOLD or FONT
-			tween(btn, { BackgroundTransparency = s and 0.1 or (tab.hov and 0.5 or 1) }, t)
+			tween(btn, { BackgroundTransparency = s and 0.12 or (tab.hov and 0.52 or 1) }, t)
 			tween(lbl, { TextColor3 = txt, Position = udim2FromOffset(x + ((s or tab.hov) and 2 or 0), 0) }, t)
-			tween(ind, { Size = udim2FromOffset(2, s and 14 or (tab.hov and 6 or 0)) }, t == false and false or SPRING)
+			tween(ind, { Size = udim2FromOffset(2.5, s and 15 or (tab.hov and 6 or 0)) }, t == false and false or SPRING)
 			if iconObj then
 				if iconIsImg then tween(iconObj, { ImageColor3 = s and C("Accent") or C("SubText") }, t) else tween(iconObj, { TextColor3 = s and C("Accent") or txt }, t) end
 				if iconScale then tween(iconScale, { Scale = s and 1.12 or (tab.hov and 1.05 or 1) }, t == false and false or SPRING) end
@@ -1608,8 +2058,7 @@ function Lib:CreateWindow(cfg)
 			local parent = (sideName == "Right") and right or left
 			local frame = make("Frame", { Size = udim2New(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, LayoutOrder = nextOrder(parent), Parent = parent })
 			bind(frame, "BackgroundColor3", "Surface")
-			frame.BackgroundTransparency = 1 - State.Opacity
-			table.insert(glassList, frame)
+			registerGlass(frame, 0.88)
 			round(frame, 6)
 			local secScale = make("UIScale", { Scale = 1, Parent = frame })
 			local fs = outline(frame, "Stroke")
@@ -1619,10 +2068,10 @@ function Lib:CreateWindow(cfg)
 			local secObj = setmetatable({ Frame = frame, Scale = secScale, Tab = tab, title = string.lower(stitle or "") }, Section)
 			if stitle then
 				local hd = make("Frame", { Size = udim2New(1, 0, 0, 16), BackgroundTransparency = 1, LayoutOrder = nextOrder(frame), Parent = frame })
-				local accentDot = make("Frame", { Size = udim2FromOffset(4, 4), Position = udim2New(0, 0, 0.5, -2), BorderSizePixel = 0, Parent = hd })
-				pill(accentDot)
+				local accentDot = make("Frame", { Size = udim2FromOffset(5, 5), Position = udim2New(0, 0, 0.5, -2.5), Rotation = 45, BorderSizePixel = 0, Parent = hd })
+				round(accentDot, 1)
 				bind(accentDot, "BackgroundColor3", "Accent")
-				label(hd, string.upper(stitle), { Font = BOLD, Size = 10, Role = "SubText", Box = udim2New(1, -10, 1, 0), Pos = udim2FromOffset(8, 0) })
+				label(hd, string.upper(stitle), { Font = BOLD, Size = 10, Role = "SubText", Box = udim2New(1, -12, 1, 0), Pos = udim2FromOffset(10, 0) })
 				local ln = make("Frame", { Size = udim2New(1, 0, 0, 1), BorderSizePixel = 0, BackgroundTransparency = 0.55, LayoutOrder = nextOrder(frame), Parent = frame })
 				bind(ln, "BackgroundColor3", "Stroke")
 			end
@@ -1647,7 +2096,7 @@ function Lib:CreateWindow(cfg)
 	bind(launcher, "BackgroundColor3", "Surface")
 	bind(launcher, "TextColor3", "Text")
 	round(launcher, 8)
-	spinStroke(launcher, 1.3)
+	spinStroke(launcher, 1.35)
 	logoImage(launcher, cfg.Image, launcher, 8)
 	launchScale = make("UIScale", { Parent = launcher })
 	local lDrag = makeDraggable(launcher, launcher)
@@ -1679,7 +2128,7 @@ function Lib:CreateWindow(cfg)
 		round(t, 6)
 		local tst = outline(t, "Stroke")
 		tst.Transparency = 0.35
-		make("Frame", { Size = udim2New(0, 2, 1, 0), BorderSizePixel = 0, BackgroundColor3 = col(), Parent = t })
+		make("Frame", { Size = udim2New(0, 2.5, 1, 0), BorderSizePixel = 0, BackgroundColor3 = col(), Parent = t })
 		local inner = make("Frame", { Size = udim2New(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = t })
 		make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 10), Parent = inner })
 		make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, Parent = inner })
@@ -1687,7 +2136,7 @@ function Lib:CreateWindow(cfg)
 		tl.LayoutOrder = 1
 		local ml = label(inner, msg or "", { Size = 11, Role = "SubText", Wrap = true, Box = udim2New(1, 0, 0, 0), Auto = Enum.AutomaticSize.Y })
 		ml.LayoutOrder = 2
-		local prog = make("Frame", { Size = udim2New(1, 0, 0, 1), Position = udim2New(0, 0, 1, -1), BorderSizePixel = 0, BackgroundColor3 = col(), BackgroundTransparency = 0.3, Parent = t })
+		local prog = make("Frame", { Size = udim2New(1, 0, 0, 1.5), Position = udim2New(0, 0, 1, -1.5), BorderSizePixel = 0, BackgroundColor3 = col(), BackgroundTransparency = 0.25, Parent = t })
 		local hitN = make("TextButton", { Size = udim2FromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 5, Parent = t })
 
 		local gone = false
@@ -1708,7 +2157,7 @@ function Lib:CreateWindow(cfg)
 		end
 		hitN.MouseButton1Click:Connect(dismiss)
 		tween(t, { Position = udim2FromOffset(0, 0), GroupTransparency = 0 }, SPRING)
-		tween(prog, { Size = udim2New(0, 0, 0, 1) }, TweenInfo.new(dur, Enum.EasingStyle.Linear))
+		tween(prog, { Size = udim2New(0, 0, 0, 1.5) }, TweenInfo.new(dur, Enum.EasingStyle.Linear))
 		task.delay(dur, dismiss)
 		return { Dismiss = dismiss }
 	end
@@ -1732,18 +2181,45 @@ function Lib:CreateWindow(cfg)
 	connect(RunService.Heartbeat, function(dt)
 		clock += dt
 		if UI.look.border then
-			local rot = clock * 55
+			local rot = clock * 58
 			for i = #spinners, 1, -1 do
 				local e = spinners[i]
 				if e.g.Parent then e.g.Rotation = (rot + e.ofs) % 360 else table.remove(spinners, i) end
 			end
 		end
-		if wash.Visible and visible then washGrad.Rotation = 35 + sin(clock * 0.25) * 18 end
+		if visible then
+			if wash.Visible then washGrad.Rotation = 35 + sin(clock * 0.3) * 20 end
+			if UI.look.shimmer then
+				topBeam.Visible = true
+				topBeam.Position = udim2FromScale(0.5 + sin(clock * 0.75) * 0.36, 0.5)
+			else
+				topBeam.Visible = false
+			end
+			vBackdrop.step(dt, clock)
+		end
+
+		-- Movement transparency: fade window slightly when player moves
+		if visible and not transitioning then
+			local moving = UI.look.moveFade and isCharacterMoving()
+			local targetFade = moving and clamp(UI.look.moveFadeAmount, 0, 0.85) or 0
+			local speed = clamp(UI.look.moveFadeSpeed or 8, 2, 20)
+			if abs(targetFade - curMoveFade) > 0.002 then
+				curMoveFade += (targetFade - curMoveFade) * min(1, dt * speed)
+				body.GroupTransparency = curMoveFade
+				shadow.ImageTransparency = clamp(0.42 + curMoveFade * 0.42, 0, 1)
+				if UI.look.glow then glowImg.ImageTransparency = clamp(0.84 + curMoveFade * 0.14, 0, 1) end
+				borderStroke.Transparency = clamp((UI.look.border and 0.12 or 0.35) + curMoveFade * 0.55, 0, 1)
+			elseif curMoveFade ~= targetFade then
+				curMoveFade = targetFade
+				body.GroupTransparency = curMoveFade
+			end
+		end
+
 		if UI.look.rainbow then
 			rbAcc += dt
-			if rbAcc >= 0.08 then
+			if rbAcc >= 0.06 then
 				rbAcc = 0
-				State.Accent = Color3.fromHSV((clock * 0.08 * UI.look.rainbowSpeed) % 1, 0.62, 1)
+				State.Accent = Color3.fromHSV((clock * 0.08 * UI.look.rainbowSpeed) % 1, 0.65, 1)
 				refreshAll(false)
 			end
 		end
@@ -1760,11 +2236,16 @@ function Lib:CreateWindow(cfg)
 	function Window:Destroy() destroy() end
 	function Window:SetKey(k) key = k end
 	function Window:OnThemeChanged(fn) table.insert(themeHooks, fn) end
+	function Window:RefreshTheme(instant)
+		refreshAll(instant and false or SLOW)
+		vBackdrop.paint()
+	end
 	function Window:SetTheme(name)
 		if Themes[name] then
 			State.Theme = name
 			UI.look.theme = name
 			refreshAll(SLOW)
+			vBackdrop.paint()
 			for _, fn in ipairs(themeHooks) do pcall(fn, name) end
 			saveSoon()
 		end
@@ -1775,19 +2256,24 @@ function Lib:CreateWindow(cfg)
 		UI.look.customAccent = col ~= nil
 		if col then UI.look.accent = col:ToHex() end
 		refreshAll(false)
+		vBackdrop.paint()
 		saveSoon()
 	end
 	function Window:SetRainbow(on)
 		UI.look.rainbow = on and true or false
-		if not on then State.Accent = State.BaseAccent; refreshAll(SLOW) end
+		if not on then State.Accent = State.BaseAccent; refreshAll(SLOW); vBackdrop.paint() end
 		saveSoon()
 	end
 	function Window:SetOpacity(x)
 		State.Opacity = x
 		UI.look.opacity = x
 		for i = #glassList, 1, -1 do
-			local f = glassList[i]
-			if f.Parent then f.BackgroundTransparency = 1 - x else table.remove(glassList, i) end
+			local e = glassList[i]
+			if e.f.Parent then
+				e.f.BackgroundTransparency = clamp(1 - x * e.mult, 0, 0.94)
+			else
+				table.remove(glassList, i)
+			end
 		end
 		saveSoon()
 	end
@@ -1810,7 +2296,7 @@ function Lib:CreateWindow(cfg)
 	function Window:SetGlow(on)
 		UI.look.glow = on and true or false
 		wash.Visible = UI.look.glow
-		tween(glowImg, { ImageTransparency = (visible and UI.look.glow) and 0.88 or 1 }, SLOW)
+		tween(glowImg, { ImageTransparency = (visible and UI.look.glow) and clamp(0.84 + curMoveFade * 0.14, 0, 1) or 1 }, SLOW)
 		saveSoon()
 	end
 	function Window:SetBlur(on)
@@ -1819,6 +2305,28 @@ function Lib:CreateWindow(cfg)
 		saveSoon()
 	end
 	function Window:SetRipple(on) UI.look.ripple = on and true or false; saveSoon() end
+	function Window:SetShimmer(on) UI.look.shimmer = on and true or false; saveSoon() end
+	function Window:SetMoveFade(on)
+		UI.look.moveFade = on and true or false
+		if not on and visible and not transitioning then
+			curMoveFade = 0
+			tween(body, { GroupTransparency = 0 }, FAST)
+			extras(true, FAST)
+		end
+		saveSoon()
+	end
+	function Window:SetMoveFadeAmount(x)
+		UI.look.moveFadeAmount = clamp(x, 0, 0.85)
+		saveSoon()
+	end
+	function Window:SetVBackdrop(on, style, opacity, anim)
+		if on ~= nil then UI.look.vBg = on and true or false end
+		if style ~= nil then UI.look.vBgStyle = style end
+		if opacity ~= nil then UI.look.vBgOpacity = clamp(opacity, 0, 1) end
+		if anim ~= nil then UI.look.vBgAnim = anim and true or false end
+		vBackdrop.rebuild()
+		saveSoon()
+	end
 	function Window:SetLauncher(text, size)
 		if text and text ~= "" then launcher.Text = text; logoText.Text = text end
 		if size then launcher.Size = udim2FromOffset(size, size); launcher.TextSize = floor(size * 0.44) end
@@ -1827,31 +2335,35 @@ function Lib:CreateWindow(cfg)
 
 	local function openAnim()
 		if not alive or not visible then return end
+		transitioning = true
 		scaler.Scale = baseScale() * 0.94
 		tween(scaler, { Scale = baseScale() }, SPRING)
 		tween(body, { GroupTransparency = 0 }, SLOW)
 		extras(true, SLOW)
+		task.delay(0.26, function()
+			if alive and visible then transitioning = false end
+		end)
 	end
 
 	local function intro(done)
-		if cfg.Intro == false then return done() end
-		local sp = make("CanvasGroup", { Size = udim2FromOffset(210, 98), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 20, Parent = gui })
+		if cfg.Intro == false then transitioning = false; return done() end
+		local sp = make("CanvasGroup", { Size = udim2FromOffset(224, 104), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(0.5, 0.5), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 20, Parent = gui })
 		bind(sp, "BackgroundColor3", "Background")
-		round(sp, 7)
-		outline(sp, "Stroke")
+		round(sp, 8)
+		spinStroke(sp, 1.3)
 		local ss = make("UIScale", { Scale = 0.9, Parent = sp })
-		logoTile(sp, 32, 6, letter, cfg.Image, udim2New(0.5, -16, 0, 14), 16)
-		label(sp, title, { Font = BOLD, Size = 13, AlignX = Enum.TextXAlignment.Center, Box = udim2New(1, 0, 0, 16), Pos = udim2FromOffset(0, 50) })
-		local trk = make("Frame", { Size = udim2New(1, -56, 0, 2), Position = udim2FromOffset(28, 78), BorderSizePixel = 0, Parent = sp })
+		logoTile(sp, 34, 7, letter, cfg.Image, udim2New(0.5, -17, 0, 14), 17)
+		label(sp, title, { Font = BOLD, Size = 13, AlignX = Enum.TextXAlignment.Center, Box = udim2New(1, 0, 0, 16), Pos = udim2FromOffset(0, 52) })
+		local trk = make("Frame", { Size = udim2New(1, -56, 0, 2.5), Position = udim2FromOffset(28, 82), BorderSizePixel = 0, Parent = sp })
 		pill(trk)
 		bind(trk, "BackgroundColor3", "Stroke")
-		local fl = make("Frame", { Size = udim2FromScale(0, 1), BorderSizePixel = 0, Parent = trk })
+		local fl = make("Frame", { Size = udim2FromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, Parent = trk })
 		pill(fl)
-		bind(fl, "BackgroundColor3", "Accent")
+		accentGradient(fl, 0)
 		tween(sp, { GroupTransparency = 0 }, SLOW)
 		tween(ss, { Scale = 1 }, SPRING)
-		tween(fl, { Size = udim2FromScale(1, 1) }, TweenInfo.new(0.6, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut))
-		task.delay(0.7, function()
+		tween(fl, { Size = udim2FromScale(1, 1) }, TweenInfo.new(0.62, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut))
+		task.delay(0.72, function()
 			if not sp.Parent then return end
 			tween(sp, { GroupTransparency = 1 }, FAST)
 			tween(ss, { Scale = 1.04 }, FAST)
@@ -1872,16 +2384,58 @@ end
 -- FX + HUD module
 --------------------------------------------------------------------------------
 local fx = UI.fx
-local FX = { parts = {}, decoItems = {}, decoTicks = {}, alpha = 0 }
+local FX = { parts = {}, bokehParts = {}, decoItems = {}, decoTicks = {}, alpha = 0 }
 local Hud = {}
 Lib.FX, Lib.Hud = FX, Hud
 
 local function mix(a, b, t) return a + (b - a) * t end
 
 --------------------------------------------------------------------------------
--- FX styles
+-- FX styles (including Versik Sovereign & upgraded styles)
 --------------------------------------------------------------------------------
 local FXStyles = {
+	["Versik Sovereign"] = {
+		colors = { c(158, 96, 255), c(64, 224, 255), c(215, 180, 255), c(255, 255, 255) },
+		glyphs = { "∨", "✦", "◇", "✧", "⋆" },
+		textColors = { c(168, 112, 255), c(72, 228, 255), c(236, 220, 255), c(255, 255, 255) },
+		size = { 8, 17 }, vx = { -0.012, 0.012 }, vy = { -0.055, -0.018 },
+		sway = 0.022, spin = 28, glow = true, twinkle = true, shooting = true, count = 82, vig = c(18, 10, 42), deco = "versik",
+	},
+	["Plasma Vortex"] = {
+		colors = { c(255, 64, 180), c(120, 88, 255), c(0, 232, 255), c(255, 190, 92) },
+		glyphs = { "✦", "✧", "•" },
+		textColors = { c(255, 110, 205), c(92, 235, 255), c(190, 140, 255) },
+		size = { 3, 8 }, vx = { -0.02, 0.02 }, vy = { -0.02, 0.02 },
+		sway = 0.036, wander = true, glow = true, twinkle = true, count = 76, vig = c(32, 8, 48), deco = "versik",
+	},
+	["Void Shards"] = {
+		glyphs = { "◇", "◆", "▽", "△", "✧" },
+		textColors = { c(148, 162, 255), c(92, 224, 232), c(210, 215, 255) },
+		size = { 10, 19 }, vx = { -0.008, 0.008 }, vy = { -0.06, -0.02 },
+		sway = 0.016, spin = 45, twinkle = true, count = 58, vig = c(8, 10, 24), deco = "runes",
+	},
+	["Solar Flare"] = {
+		colors = { c(255, 196, 56), c(255, 108, 36), c(255, 238, 160), c(255, 64, 48) },
+		size = { 2, 7 }, vx = { 0.01, 0.045 }, vy = { -0.095, -0.03 },
+		sway = 0.028, glow = true, twinkle = true, shooting = true, count = 74, vig = c(48, 18, 4), deco = "space",
+	},
+	["Bioluminescence"] = {
+		colors = { c(46, 245, 198), c(64, 185, 255), c(148, 255, 220) },
+		size = { 3, 8 }, vx = { -0.01, 0.01 }, vy = { -0.025, 0.015 },
+		sway = 0.03, wander = true, glow = true, twinkle = true, count = 68, vig = c(4, 28, 34), deco = "ocean",
+	},
+	["Blood Eclipse"] = {
+		colors = { c(255, 42, 68), c(195, 24, 48), c(255, 138, 96) },
+		glyphs = { "✦", "•", "✧" },
+		textColors = { c(255, 64, 88), c(255, 175, 165) },
+		size = { 3, 9 }, vx = { -0.012, 0.012 }, vy = { -0.07, -0.022 },
+		sway = 0.022, glow = true, twinkle = true, count = 70, vig = c(44, 6, 12), deco = "versik",
+	},
+	["Lightning Tempest"] = {
+		colors = { c(145, 205, 255), c(210, 235, 255), c(120, 145, 255) },
+		size = { 1, 2.5 }, stretch = 18, vx = { 0.025, 0.055 }, vy = { 0.62, 0.98 },
+		sway = 0, count = 90, vig = c(8, 14, 42), deco = "storm",
+	},
 	["Christmas Eve"] = {
 		colors = { c(255,255,255), c(215,240,255), c(255,232,175), c(255,195,195) },
 		glyphs = { "❄", "❅", "❆", "✦", "•" },
@@ -1928,7 +2482,7 @@ Lib.FXStyles = FXStyles
 
 function FX.Set(k, v)
 	fx[k] = v
-	if k == "style" or k == "density" or k == "tint" or k == "deco" then
+	if k == "style" or k == "density" or k == "tint" or k == "deco" or k == "bokeh" then
 		if FX.Rebuild then FX.Rebuild() end
 	elseif k == "vignette" and FX.RefreshVignette then
 		FX.RefreshVignette()
@@ -1937,11 +2491,12 @@ function FX.Set(k, v)
 end
 
 function FX.Build(window)
-	local gui = make("ScreenGui", { Name = "SHubFX", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 90, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
+	local gui = make("ScreenGui", { Name = "VersikFX", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 90, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
 	table.insert(Registry.extra, gui)
-	local topGui = make("ScreenGui", { Name = "SHubFXTop", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 110, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
+	local topGui = make("ScreenGui", { Name = "VersikFXTop", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 110, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
 	table.insert(Registry.extra, topGui)
 	local root = make("Frame", { Name = "Root", Size = udim2FromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, Parent = gui })
+	local bokehLayer = make("Frame", { Size = udim2FromScale(1, 1), BackgroundTransparency = 1, ZIndex = 1, Parent = root })
 	local partLayer = make("Frame", { Size = udim2FromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2, Parent = root })
 	local decoLayer = make("Frame", { Size = udim2FromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3, Parent = root })
 	local topLayer = make("Frame", { Size = udim2FromScale(1, 1), BackgroundTransparency = 1, Parent = topGui })
@@ -2011,6 +2566,58 @@ function FX.Build(window)
 		end)
 	end
 
+	function Deco.versik(layer)
+		local ticks = FX.decoTicks
+		local V = vp()
+		local u = clamp(V.Y / 720, 0.55, 1.3)
+		local a1 = fx.tint == "Theme" and C("Accent") or c(154, 92, 255)
+		local a2 = fx.tint == "Theme" and C("Accent2") or c(56, 218, 255)
+
+		-- Ambient background V-wings across the screen
+		local function screenWing(xS, yS, w, h, rot, col1, col2, baseT)
+			local f = make("Frame", {
+				Size = udim2FromOffset(floor(w * u), floor(h * u)),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = udim2FromScale(xS, yS),
+				Rotation = rot,
+				BackgroundColor3 = WHITE,
+				BorderSizePixel = 0,
+				ZIndex = 3,
+				Parent = layer,
+			})
+			pill(f)
+			make("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new(col1, col2),
+				Transparency = NumberSequence.new({ kp(0, 1), kp(0.45, 0.25), kp(0.85, 0.08), kp(1, 0.65) }),
+				Parent = f,
+			})
+			return f, D(f, "BackgroundTransparency", baseT)
+		end
+
+		local wL, itL = screenWing(0.35, 0.52, 28, 520, -28, a1, a2, 0.84)
+		local wR, itR = screenWing(0.65, 0.52, 28, 520, 28, a2, a1, 0.84)
+		local iL, itIL = screenWing(0.41, 0.44, 12, 360, -28, a2, a1, 0.78)
+		local iR, itIR = screenWing(0.59, 0.44, 12, 360, 28, a1, a2, 0.78)
+
+		local coreHalo = disc(layer, 380 * u, udim2FromScale(0.5, 0.55), a1, 3)
+		local haloIt = D(coreHalo, "BackgroundTransparency", 0.93)
+
+		table.insert(ticks, function(_, t)
+			local pulse = 0.5 + 0.5 * sin(t * 1.4 * fx.speed)
+			local drift = sin(t * 0.9) * 0.01
+			wL.Position = udim2FromScale(0.35, 0.52 + drift)
+			wR.Position = udim2FromScale(0.65, 0.52 + drift)
+			iL.Position = udim2FromScale(0.41, 0.44 - drift * 0.8)
+			iR.Position = udim2FromScale(0.59, 0.44 - drift * 0.8)
+			itL.base = 0.80 + 0.08 * pulse
+			itR.base = 0.80 + 0.08 * pulse
+			itIL.base = 0.74 + 0.10 * (1 - pulse)
+			itIR.base = 0.74 + 0.10 * (1 - pulse)
+			haloIt.base = 0.91 + 0.04 * pulse
+		end)
+	end
+
 	function Deco.christmas(layer)
 		local ticks = FX.decoTicks
 		local V = vp()
@@ -2048,18 +2655,6 @@ function FX.Build(window)
 			for i, it in ipairs(moonHalos) do it.base = 0.915 + 0.015 * i + 0.025 * (0.5 + 0.5 * sin(t * 0.9 + i)) end
 		end)
 
-		for i = 1, 3 do
-			local cl = make("Frame", { Size = udim2FromOffset((180 + i * 55) * u, 26 * u), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = c(195, 218, 240), BorderSizePixel = 0, ZIndex = 3, Parent = layer })
-			pill(cl)
-			D(cl, "BackgroundTransparency", 0.8 + i * 0.03)
-			local x, y, sp = (i * 0.37) % 1.2 - 0.1, 0.11 + i * 0.045, 0.005 + i * 0.0018
-			table.insert(ticks, function(dt)
-				x += sp * dt * fx.speed
-				if x > 1.25 then x = -0.25 end
-				cl.Position = udim2FromScale(x, y)
-			end)
-		end
-
 		local sleigh = make("TextLabel", {
 			BackgroundTransparency = 1, Text = "🦌🦌🛷", TextSize = floor(22 * u),
 			Size = udim2FromOffset(floor(110 * u), floor(34 * u)), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 4, Parent = layer,
@@ -2077,276 +2672,78 @@ function FX.Build(window)
 			sleighGlow.inst.Position = pos
 		end)
 
-		-- Multi-swag festive garland wire + realistic C9 fairy bulbs
 		local swagCount = IsMobile and 4 or 6
 		local sagDepth = floor(22 * u)
 		local topY = floor(4 * u)
 		local segsPerSwag = IsMobile and 7 or 9
 		local totalSegs = swagCount * segsPerSwag
-
-		local function wireYAt(xNorm)
-			local localT = (xNorm * swagCount) % 1
-			return topY + sin(localT * math.pi) * sagDepth
-		end
+		local function wireYAt(xNorm) return topY + sin(((xNorm * swagCount) % 1) * math.pi) * sagDepth end
 
 		for s = 0, totalSegs - 1 do
-			local x0 = s / totalSegs
-			local x1 = (s + 1) / totalSegs
-			local y0 = wireYAt(x0)
-			local y1 = wireYAt(x1)
-			local xm = (x0 + x1) * 0.5
-			local ym = (y0 + y1) * 0.5
-			local dx = (x1 - x0) * V.X
-			local dy = y1 - y0
-			local len = math.sqrt(dx * dx + dy * dy) + 1.5
-			local ang = math.deg(math.atan2(dy, dx))
+			local x0, x1 = s / totalSegs, (s + 1) / totalSegs
+			local y0, y1 = wireYAt(x0), wireYAt(x1)
+			local dx, dy = (x1 - x0) * V.X, y1 - y0
+			local len = sqrt(dx * dx + dy * dy) + 1.5
 			local wSeg = make("Frame", {
 				Size = udim2FromOffset(floor(len + 0.5), max(2, floor(2 * u))),
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2New(xm, 0, 0, floor(ym + 0.5)),
-				Rotation = ang,
+				Position = udim2New((x0 + x1) * 0.5, 0, 0, floor((y0 + y1) * 0.5 + 0.5)),
+				Rotation = deg(atan2(dy, dx)),
 				BackgroundColor3 = c(22, 46, 30),
-				BorderSizePixel = 0,
-				ZIndex = 4,
-				Parent = layer,
+				BorderSizePixel = 0, ZIndex = 4, Parent = layer,
 			})
 			D(wSeg, "BackgroundTransparency", 0.2)
 		end
 
-		for k = 0, swagCount do
-			local kx = clamp(k / swagCount, 0.008, 0.992)
-			local knot = glyph(layer, "🎀", 13 * u, 5)
-			knot.Position = udim2New(kx, 0, 0, topY + floor(3 * u))
-			D(knot, "TextTransparency", 0.08)
-		end
-
-		local bulbPalette = {
-			c(255, 58, 70),
-			c(46, 224, 118),
-			c(255, 212, 72),
-			c(72, 182, 255),
-			c(255, 132, 48),
-			c(216, 108, 255),
-		}
+		local bulbPalette = { c(255,58,70), c(46,224,118), c(255,212,72), c(72,182,255), c(255,132,48), c(216,108,255) }
 		local bulbsPerSwag = IsMobile and 4 or 5
 		local bIdx = 0
 		for sw = 0, swagCount - 1 do
 			for bi = 1, bulbsPerSwag do
 				bIdx += 1
 				local idx = bIdx
-				local localT = (bi - 0.5) / bulbsPerSwag
-				local bx = (sw + localT) / swagCount
+				local bx = (sw + (bi - 0.5) / bulbsPerSwag) / swagCount
 				local wy = floor(wireYAt(bx) + 0.5)
 				local drop = floor((4 + (idx % 2) * 2) * u)
 				local col = bulbPalette[(idx - 1) % #bulbPalette + 1]
-				local coreCol = col:Lerp(WHITE, 0.58)
-
-				local dropWire = make("Frame", {
-					Size = udim2FromOffset(max(1, floor(1.3 * u)), drop),
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = udim2New(bx, 0, 0, wy),
-					BackgroundColor3 = c(26, 48, 34),
-					BorderSizePixel = 0,
-					ZIndex = 4,
-					Parent = layer,
-				})
-				D(dropWire, "BackgroundTransparency", 0.22)
-
-				local sockW, sockH = max(3, floor(4.5 * u)), max(3, floor(3.5 * u))
-				local socket = make("Frame", {
-					Size = udim2FromOffset(sockW, sockH),
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = udim2New(bx, 0, 0, wy + drop - 1),
-					BackgroundColor3 = c(34, 62, 42),
-					BorderSizePixel = 0,
-					ZIndex = 5,
-					Parent = layer,
-				})
-				make("UICorner", { CornerRadius = UDim.new(0, 1), Parent = socket })
-				D(socket, "BackgroundTransparency", 0.12)
-
 				local bulbW, bulbH = max(6, floor(7.5 * u)), max(9, floor(11.5 * u))
-				local bulbCenterY = wy + drop + sockH + floor(bulbH * 0.42)
-
-				local outerHalo = disc(layer, floor(30 * u), udim2New(bx, 0, 0, bulbCenterY), col, 3)
-				local outerIt = D(outerHalo, "BackgroundTransparency", 0.88)
-
-				local innerHalo = disc(layer, floor(16 * u), udim2New(bx, 0, 0, bulbCenterY), col, 4)
-				local innerIt = D(innerHalo, "BackgroundTransparency", 0.72)
-
+				local bulbCenterY = wy + drop + 3 + floor(bulbH * 0.42)
+				local outerIt = D(disc(layer, floor(28 * u), udim2New(bx, 0, 0, bulbCenterY), col, 3), "BackgroundTransparency", 0.88)
 				local bulb = make("Frame", {
-					Size = udim2FromOffset(bulbW, bulbH),
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = udim2New(bx, 0, 0, wy + drop + sockH - 1),
-					BackgroundColor3 = col,
-					BorderSizePixel = 0,
-					ZIndex = 5,
-					Parent = layer,
+					Size = udim2FromOffset(bulbW, bulbH), AnchorPoint = Vector2.new(0.5, 0),
+					Position = udim2New(bx, 0, 0, wy + drop + 2), BackgroundColor3 = col, BorderSizePixel = 0, ZIndex = 5, Parent = layer,
 				})
 				pill(bulb)
 				local bulbIt = D(bulb, "BackgroundTransparency", 0.04)
-
-				local filament = make("Frame", {
-					Size = udim2FromOffset(max(2, floor(bulbW * 0.46)), max(3, floor(bulbH * 0.48))),
-					AnchorPoint = Vector2.new(0.5, 0.45),
-					Position = udim2FromScale(0.5, 0.48),
-					BackgroundColor3 = coreCol,
-					BorderSizePixel = 0,
-					ZIndex = 6,
-					Parent = bulb,
-				})
-				pill(filament)
-				local filIt = D(filament, "BackgroundTransparency", 0.15)
-
 				table.insert(ticks, function(_, t)
-					local wave = 0.5 + 0.5 * sin(t * 2.8 - idx * 0.75)
-					local twinkle = 0.5 + 0.5 * sin(t * 5.2 + idx * 1.9)
-					local br = clamp(wave * 0.78 + twinkle * 0.22, 0, 1)
+					local br = clamp((0.5 + 0.5 * sin(t * 2.8 - idx * 0.75)) * 0.8 + (0.5 + 0.5 * sin(t * 5.2 + idx * 1.9)) * 0.2, 0, 1)
 					outerIt.base = 0.80 + 0.15 * (1 - br)
-					innerIt.base = 0.56 + 0.28 * (1 - br)
 					bulbIt.base = 0.02 + 0.22 * (1 - br)
-					filIt.base = 0.06 + 0.52 * (1 - br)
-					local swayAng = sin(t * 1.7 + idx * 0.6) * 4.5
-					bulb.Rotation = swayAng
+					bulb.Rotation = sin(t * 1.7 + idx * 0.6) * 4.5
 				end)
 			end
 		end
 
-		local baubleSpecs = {
-			{ x = 0.07, len = 46, col = c(235, 58, 70), r = 14 },
-			{ x = 0.16, len = 68, col = c(245, 196, 78), r = 16 },
-			{ x = 0.28, len = 52, col = c(56, 200, 125), r = 13 },
-			{ x = 0.72, len = 54, col = c(88, 178, 255), r = 13 },
-			{ x = 0.84, len = 70, col = c(235, 58, 70), r = 16 },
-			{ x = 0.93, len = 44, col = c(245, 196, 78), r = 14 },
-		}
-		for i, b in ipairs(baubleSpecs) do
-			local lenPx = floor(b.len * u)
-			local rPx = floor(b.r * u)
-			local anchorY = floor(wireYAt(b.x) + 0.5)
-			local str = make("Frame", {
-				Size = udim2FromOffset(1, lenPx), AnchorPoint = Vector2.new(0.5, 0),
-				Position = udim2New(b.x, 0, 0, anchorY), BackgroundColor3 = c(210, 190, 140), BorderSizePixel = 0, ZIndex = 3, Parent = layer,
-			})
-			D(str, "BackgroundTransparency", 0.45)
-			local bHalo = disc(layer, rPx * 2.4, udim2New(b.x, 0, 0, anchorY + lenPx), b.col, 3)
-			D(bHalo, "BackgroundTransparency", 0.86)
-			local ball = disc(layer, rPx, udim2New(b.x, 0, 0, anchorY + lenPx), b.col, 4)
-			D(ball, "BackgroundTransparency", 0.06)
-			local shine = disc(ball, max(3, floor(rPx * 0.3)), udim2FromScale(0.32, 0.32), WHITE, 5)
-			D(shine, "BackgroundTransparency", 0.35)
-
-			table.insert(ticks, function(_, t)
-				local swayPx = floor(sin(t * 1.4 + i * 1.1) * 5 * u)
-				local yPos = anchorY + lenPx
-				ball.Position = udim2New(b.x, swayPx, 0, yPos)
-				bHalo.Position = udim2New(b.x, swayPx, 0, yPos)
-			end)
-		end
-
-		local frostMist = make("Frame", {
-			Size = udim2New(1.2, 0, 0, floor(95 * u)), AnchorPoint = Vector2.new(0.5, 1),
-			Position = udim2New(0.5, 0, 1, 0), BackgroundColor3 = c(215, 235, 255), BorderSizePixel = 0, ZIndex = 3, Parent = layer,
-		})
-		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ kp(0, 1), kp(0.55, 0.35), kp(1, 0) }), Parent = frostMist })
-		D(frostMist, "BackgroundTransparency", 0.84)
-
-		for i, bank in ipairs({
-			{ x = 0.20, w = 0.68, h = 44 },
-			{ x = 0.80, w = 0.68, h = 48 },
-			{ x = 0.50, w = 1.12, h = 32 },
-		}) do
-			local sb = make("Frame", {
-				Size = udim2New(bank.w, 0, 0, floor(bank.h * u)), AnchorPoint = Vector2.new(0.5, 1),
-				Position = udim2New(bank.x, 0, 1, floor(12 * u)), BackgroundColor3 = c(234, 244, 254),
-				BorderSizePixel = 0, ZIndex = 3, Parent = layer,
-			})
-			pill(sb)
-			make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ kp(0, 0.22), kp(1, 0.04) }), Parent = sb })
-			D(sb, "BackgroundTransparency", 0.70 + i * 0.04)
-		end
-
 		for i, td in ipairs({
-			{ x = 0.035, s = 48 }, { x = 0.085, s = 36 }, { x = 0.13, s = 28 },
-			{ x = 0.87, s = 28 },  { x = 0.915, s = 36 }, { x = 0.965, s = 48 },
+			{ x = 0.04, s = 46 }, { x = 0.09, s = 34 }, { x = 0.91, s = 34 }, { x = 0.96, s = 46 },
 		}) do
 			local sz = td.s * u
 			local pos = udim2New(td.x, 0, 1, -floor(sz * 0.55))
-			local glow = D(disc(layer, sz * 2.15, pos, c(255, 204, 98), 3), "BackgroundTransparency", 0.9)
+			local glow = D(disc(layer, sz * 2.1, pos, c(255, 204, 98), 3), "BackgroundTransparency", 0.9)
 			local tr = glyph(layer, "🎄", sz, 4)
 			tr.Position = pos
 			D(tr, "TextTransparency", 0.06)
 			table.insert(ticks, function(_, t) glow.base = 0.86 + 0.055 * sin(t * 3.1 + i) end)
 		end
-
-		local props = {
-			{ g = "🎁", x = 0.062, s = 22, sway = false, col = c(255, 90, 90) },
-			{ g = "🎁", x = 0.108, s = 20, sway = false, col = c(90, 220, 135) },
-			{ g = "⛄", x = 0.175, s = 34, sway = true,  col = c(185, 230, 255) },
-			{ g = "🍬", x = 0.825, s = 24, sway = true,  col = c(255, 110, 135) },
-			{ g = "🎁", x = 0.892, s = 21, sway = false, col = c(255, 205, 85) },
-			{ g = "🦌", x = 0.940, s = 30, sway = true,  col = c(255, 195, 110) },
-		}
-		for i, pr in ipairs(props) do
-			local sz = pr.s * u
-			local pos = udim2New(pr.x, 0, 1, -floor(sz * 0.52))
-			D(disc(layer, sz * 1.9, pos, pr.col, 3), "BackgroundTransparency", 0.9)
-			local item = glyph(layer, pr.g, sz, 4)
-			item.Position = pos
-			D(item, "TextTransparency", 0.06)
-			if pr.sway then
-				table.insert(ticks, function(_, t) item.Rotation = sin(t * 1.8 + i * 1.5) * 6 end)
-			end
-		end
-
-		local wreathPos = udim2New(0.5, 0, 1, -floor(18 * u))
-		local hearthGlow = D(disc(layer, 110 * u, wreathPos, c(255, 185, 85), 3), "BackgroundTransparency", 0.88)
-		local wreath = glyph(layer, "🎀", 24 * u, 4)
-		wreath.Position = wreathPos
-		D(wreath, "TextTransparency", 0.12)
-		table.insert(ticks, function(_, t) hearthGlow.base = 0.85 + 0.05 * sin(t * 4.2) end)
 	end
 
 	function Deco.halloween(layer)
 		local ticks = FX.decoTicks
 		local V = vp()
 		local u = clamp(V.Y / 720, 0.55, 1.25)
-
 		local mpos = udim2FromScale(0.86, 0.17)
-		local halos = {}
-		for i, d in ipairs({ 330, 240, 175 }) do
-			halos[i] = D(disc(layer, d * u, mpos, c(255, 226, 160), 3), "BackgroundTransparency", 0.95)
-		end
-		local moon = disc(layer, 118 * u, mpos, c(255, 240, 205), 3)
-		D(moon, "BackgroundTransparency", 0.03)
-		for _, cr in ipairs({ { 0.3, 0.36, 0.22 }, { 0.62, 0.58, 0.16 }, { 0.4, 0.74, 0.11 }, { 0.7, 0.28, 0.09 } }) do
-			local f = make("Frame", { Size = udim2FromScale(cr[3], cr[3]), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromScale(cr[1], cr[2]), BackgroundColor3 = c(226, 204, 150), BorderSizePixel = 0, ZIndex = 3, Parent = moon })
-			make("UICorner", { CornerRadius = UDim.new(1, 0), Parent = f })
-			D(f, "BackgroundTransparency", 0.55)
-		end
-		table.insert(ticks, function(_, t)
-			for i, it in ipairs(halos) do it.base = 0.925 + 0.012 * i + 0.03 * (0.5 + 0.5 * sin(t * 0.8 + i)) end
-		end)
-		for i = 1, 3 do
-			local cl = make("Frame", { Size = udim2FromOffset((200 + i * 60) * u, 30 * u), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = c(24, 16, 44), BorderSizePixel = 0, ZIndex = 4, Parent = layer })
-			make("UICorner", { CornerRadius = UDim.new(1, 0), Parent = cl })
-			D(cl, "BackgroundTransparency", 0.45 + i * 0.05)
-			local x, y, sp = i * 0.4 - 0.2, 0.09 + i * 0.05, 0.006 + i * 0.002
-			table.insert(ticks, function(dt)
-				x += sp * dt * fx.speed
-				if x > 1.3 then x = -0.3 end
-				cl.Position = udim2FromScale(x, y)
-			end)
-		end
-
-		for i = 1, 3 do
-			local band = make("Frame", { Size = udim2New(1.5, 0, 0, floor((110 + i * 30) * u)), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = i == 2 and c(170, 150, 215) or c(205, 190, 235), BorderSizePixel = 0, ZIndex = 3, Parent = layer })
-			make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ kp(0, 1), kp(0.55, 0.2), kp(1, 0) }), Parent = band })
-			D(band, "BackgroundTransparency", 0.84 + i * 0.03)
-			local y = 1 - (i - 1) * 0.05
-			table.insert(ticks, function(_, t) band.Position = udim2FromScale(0.5 + 0.07 * sin(t * 0.12 * fx.speed + i * 2), y) end)
-		end
-
+		for _, d in ipairs({ 310, 210 }) do D(disc(layer, d * u, mpos, c(255, 226, 160), 3), "BackgroundTransparency", 0.94) end
+		D(disc(layer, 114 * u, mpos, c(255, 240, 205), 3), "BackgroundTransparency", 0.03)
 		for _ = 1, 6 do
 			local ts = floor((20 + random() * 16) * u)
 			local l = glyph(layer, "🦇", ts, 4)
@@ -2357,52 +2754,16 @@ function FX.Build(window)
 				if b.x > 1.15 then b.x = -0.15; b.y = 0.1 + random() * 0.35 end
 				l.Position = udim2FromScale(b.x, b.y + sin(t * b.fq * 0.7 + b.ph) * b.amp)
 				l.Rotation = sin(t * b.fq * 6 + b.ph) * 14
-				l.TextSize = floor(ts * (0.82 + 0.22 * abs(sin(t * b.fq * 14 + b.ph))))
 			end)
 		end
-
-		for _ = 1, 3 do
-			local l = glyph(layer, "👻", (38 + random() * 22) * u, 4)
-			local it = D(l, "TextTransparency", 0.6)
-			local g = { x = random(), y = 0.35 + random() * 0.4, vx = 0.008 + random() * 0.012, ph = random() * 6.28 }
-			table.insert(ticks, function(dt, t)
-				g.x += g.vx * dt * fx.speed
-				if g.x > 1.1 then g.x = -0.1; g.y = 0.35 + random() * 0.4 end
-				l.Position = udim2FromScale(g.x, g.y + sin(t * 0.6 + g.ph) * 0.03)
-				l.Rotation = sin(t * 0.8 + g.ph) * 6
-				it.base = 0.45 + 0.4 * (0.5 + 0.5 * sin(t * 0.5 + g.ph))
-			end)
-		end
-
 		for i, px in ipairs({ 0.045, 0.12, 0.885, 0.955 }) do
 			local s = (48 + (i % 2) * 14) * u
 			local py = udim2New(px, 0, 1, -floor(s * 0.5))
-			local gi = D(disc(layer, s * 2.6, py, c(255, 120, 20), 3), "BackgroundTransparency", 0.86)
+			D(disc(layer, s * 2.4, py, c(255, 120, 20), 3), "BackgroundTransparency", 0.86)
 			local p = glyph(layer, "🎃", s, 4)
 			p.Position = py
 			D(p, "TextTransparency", 0.04)
-			table.insert(ticks, function(_, t) gi.base = 0.84 + 0.05 * sin(t * 7 + i) + 0.03 * sin(t * 13.3 + i * 2) end)
 		end
-
-		local w1 = glyph(layer, "🕸", 120 * u, 4)
-		w1.Position = udim2FromOffset(floor(60 * u), floor(60 * u))
-		D(w1, "TextTransparency", 0.55)
-		local w2 = glyph(layer, "🕸", 120 * u, 4)
-		w2.Position = udim2New(1, -floor(60 * u), 0, floor(60 * u))
-		w2.Rotation = 90
-		D(w2, "TextTransparency", 0.55)
-		for i, sx in ipairs({ 0.08, 0.93 }) do
-			local thread = make("Frame", { Size = udim2FromOffset(1, 40), AnchorPoint = Vector2.new(0.5, 0), Position = udim2FromScale(sx, 0), BackgroundColor3 = c(225, 225, 235), BorderSizePixel = 0, ZIndex = 4, Parent = layer })
-			D(thread, "BackgroundTransparency", 0.55)
-			local sp = glyph(layer, "🕷", 22 * u, 4)
-			D(sp, "TextTransparency", 0.05)
-			table.insert(ticks, function(_, t)
-				local len = floor(50 + (0.5 + 0.5 * sin(t * 0.5 + i * 2)) * 0.2 * V.Y)
-				thread.Size = udim2FromOffset(1, len)
-				sp.Position = udim2New(sx, 0, 0, len + 8)
-			end)
-		end
-
 		lightning(layer)
 	end
 
@@ -2476,7 +2837,7 @@ function FX.Build(window)
 	function Deco.runes(layer)
 		local V = vp()
 		local u = clamp(V.Y / 720, 0.55, 1.25)
-		for i, r in ipairs({ 220, 160 }) do
+		for i, r in ipairs({ 240, 172 }) do
 			local ring = make("Frame", {
 				Size = udim2FromOffset(r * u, r * u), AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = udim2FromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3, Parent = layer,
@@ -2513,7 +2874,7 @@ function FX.Build(window)
 		else
 			p.f.Size = udim2FromOffset(max(1, floor(sz + 0.5)), max(1, floor(sz * (st.stretch or 1) + 0.5)))
 			local col
-			if fx.tint == "Theme" then col = (random() < 0.6) and C("Accent") or C("Text")
+			if fx.tint == "Theme" then col = (random() < 0.6) and C("Accent") or C("Accent2")
 			else col = st.colors[random(#st.colors)] end
 			p.f.BackgroundColor3 = col
 			if p.g then p.g.Color = col end
@@ -2523,6 +2884,8 @@ function FX.Build(window)
 	local function rebuild()
 		for _, p in ipairs(FX.parts) do p.f:Destroy() end
 		table.clear(FX.parts)
+		bokehLayer:ClearAllChildren()
+		table.clear(FX.bokehParts)
 		decoLayer:ClearAllChildren()
 		table.clear(FX.decoItems)
 		table.clear(FX.decoTicks)
@@ -2530,6 +2893,21 @@ function FX.Build(window)
 		FX.style = st
 		FX.RefreshVignette()
 		if not st then return end
+
+		if fx.bokeh then
+			local bCount = IsMobile and 5 or 9
+			for i = 1, bCount do
+				local d = random(90, 210)
+				local col = (fx.tint == "Theme" or not st.colors) and ((i % 2 == 0) and C("Accent") or C("Accent2")) or st.colors[(i - 1) % #st.colors + 1]
+				local bf = disc(bokehLayer, d, udim2FromScale(random(), random()), col, 1)
+				FX.bokehParts[i] = {
+					f = bf, x = random(), y = random(),
+					vx = (random() - 0.5) * 0.012, vy = (random() - 0.5) * 0.012,
+					ph = random() * 6.28,
+				}
+			end
+		end
+
 		local count = floor((st.count or 45) * fx.density + 0.5)
 		local hasGlyphs = st.glyphs ~= nil
 		local hasColors = st.colors ~= nil
@@ -2557,27 +2935,43 @@ function FX.Build(window)
 	local function shoot(A)
 		local x0, y0 = 0.05 + random() * 0.6, random() * 0.35
 		local s = make("Frame", {
-			Size = udim2FromOffset(random(70, 130), 2), AnchorPoint = Vector2.new(1, 0.5), Position = udim2FromScale(x0, y0),
-			Rotation = 28, BorderSizePixel = 0, BackgroundColor3 = c(255, 255, 255), BackgroundTransparency = 1 - 0.9 * fx.opacity * A, ZIndex = 2, Parent = partLayer,
+			Size = udim2FromOffset(random(80, 145), 2), AnchorPoint = Vector2.new(1, 0.5), Position = udim2FromScale(x0, y0),
+			Rotation = 28, BorderSizePixel = 0, BackgroundColor3 = fx.tint == "Theme" and C("Accent") or WHITE,
+			BackgroundTransparency = 1 - 0.9 * fx.opacity * A, ZIndex = 2, Parent = partLayer,
 		})
 		make("UIGradient", { Transparency = NumberSequence.new(1, 0), Parent = s })
-		tween(s, { Position = udim2FromScale(x0 + 0.3, y0 + 0.16), BackgroundTransparency = 1 }, TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
+		tween(s, { Position = udim2FromScale(x0 + 0.32, y0 + 0.17), BackgroundTransparency = 1 }, TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
 		task.delay(0.9, function() s:Destroy() end)
 	end
 
-	local function dot(pos, size, col, life, to)
-		local d = make("Frame", { Size = udim2FromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromOffset(pos.X, pos.Y), BackgroundColor3 = col, BackgroundTransparency = 0.15, BorderSizePixel = 0, Parent = topLayer })
-		pill(d)
+	local function dot(pos, size, col, life, to, isDiamond)
+		local d = make("Frame", {
+			Size = udim2FromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromOffset(pos.X, pos.Y),
+			Rotation = isDiamond and 45 or 0, BackgroundColor3 = col, BackgroundTransparency = 0.12, BorderSizePixel = 0, Parent = topLayer,
+		})
+		if isDiamond then round(d, 2) else pill(d) end
 		tween(d, { Position = to and udim2FromOffset(to.X, to.Y) or d.Position, Size = udim2FromOffset(0, 0), BackgroundTransparency = 1 }, TweenInfo.new(life, Enum.EasingStyle.Quart, Enum.EasingDirection.Out))
 		task.delay(life + 0.05, function() d:Destroy() end)
 	end
+
 	local function burst(pos)
-		for i = 1, 8 do
-			local ang = (i / 8) * math.pi * 2 + random() * 0.5
-			local dist = 20 + random() * 20
-			dot(pos, random(3, 5), (i % 2 == 0) and C("Accent") or C("Accent2"), 0.4, pos + Vector2.new(cos(ang) * dist, sin(ang) * dist))
+		local ring = make("Frame", {
+			Size = udim2FromOffset(4, 4), AnchorPoint = Vector2.new(0.5, 0.5), Position = udim2FromOffset(pos.X, pos.Y),
+			BackgroundTransparency = 1, Parent = topLayer,
+		})
+		pill(ring)
+		local rs = make("UIStroke", { Color = C("Accent"), Thickness = 1.5, Transparency = 0.2, Parent = ring })
+		tween(ring, { Size = udim2FromOffset(46, 46) }, TweenInfo.new(0.38, Enum.EasingStyle.Quart, Enum.EasingDirection.Out))
+		tween(rs, { Transparency = 1 }, TweenInfo.new(0.38, Enum.EasingStyle.Quart, Enum.EasingDirection.Out))
+		task.delay(0.42, function() if ring.Parent then ring:Destroy() end end)
+
+		for i = 1, 10 do
+			local ang = (i / 10) * math.pi * 2 + random() * 0.4
+			local dist = 22 + random() * 24
+			dot(pos, random(3, 6), (i % 2 == 0) and C("Accent") or C("Accent2"), 0.42, pos + Vector2.new(cos(ang) * dist, sin(ang) * dist), i % 3 == 0)
 		end
 	end
+
 	connect(UserInputService.InputBegan, function(i)
 		if not fx.burst or not (holder and holder.Visible) or not isPress(i) then return end
 		local pos
@@ -2598,13 +2992,13 @@ function FX.Build(window)
 
 		if fx.trail and open then
 			trailAcc += dt
-			if trailAcc >= 0.016 then
+			if trailAcc >= 0.015 then
 				local m = UserInputService:GetMouseLocation()
 				if not lastM or (m - lastM).Magnitude > 3 then
 					trailAcc = 0
 					lastM = m
 					trailFlip = not trailFlip
-					dot(m, 6, trailFlip and C("Accent") or C("Accent2"), 0.4)
+					dot(m, 6, trailFlip and C("Accent") or C("Accent2"), 0.42, nil, trailFlip)
 				end
 			end
 		end
@@ -2633,6 +3027,20 @@ function FX.Build(window)
 		local spd = fx.speed
 		local dtSpd = dt * spd
 		local baseAlpha = fx.opacity * A
+
+		-- Ambient bokeh orbs
+		for i = 1, #FX.bokehParts do
+			local bp = FX.bokehParts[i]
+			bp.x = (bp.x + bp.vx * dtSpd) % 1
+			bp.y = (bp.y + bp.vy * dtSpd) % 1
+			bp.f.Position = udim2FromScale(bp.x, bp.y)
+			bp.f.BackgroundTransparency = clamp(1 - (0.045 + 0.03 * sin(clock * 0.7 + bp.ph)) * baseAlpha, 0.88, 1)
+		end
+
+		local V = vp()
+		local mLoc = fx.interactive and UserInputService:GetMouseLocation() or nil
+		local mx, my = mLoc and (mLoc.X / max(1, V.X)) or -9, mLoc and (mLoc.Y / max(1, V.Y)) or -9
+
 		local stSway, stSpin, stTwinkle, stWander, stFlicker, stHollow, glyphs, parts =
 			st.sway, st.spin, st.twinkle, st.wander, st.flicker, st.hollow, st.glyphs, FX.parts
 
@@ -2644,6 +3052,17 @@ function FX.Build(window)
 			local sway = sPhase * stSway
 			local x = p.x + (p.vx * z + sway) * dtSpd
 			local y = p.y + (p.vy * z + (stWander and cos(phase * 0.8) * stSway or 0)) * dtSpd
+
+			if fx.interactive and not st.stretch then
+				local dx, dy = x - mx, y - my
+				local d2 = dx * dx + dy * dy
+				if d2 < 0.014 and d2 > 0.00001 then
+					local inv = (0.118 - sqrt(d2)) * dt * 1.4
+					x += (dx / sqrt(d2)) * inv
+					y += (dy / sqrt(d2)) * inv
+				end
+			end
+
 			if x > 1.08 or x < -0.08 or y > 1.08 or y < -0.08 then
 				spawn(p, false)
 			else
@@ -2679,7 +3098,10 @@ function FX.Build(window)
 		end
 	end)
 
-	reg(function() FX.RefreshVignette() end)
+	reg(function()
+		FX.RefreshVignette()
+		if fx.tint == "Theme" then rebuild() end
+	end)
 	rebuild()
 
 	window.SetAmbienceEnabled = function(_, on) FX.Set("on", on) end
@@ -2710,7 +3132,7 @@ function Hud.Build(window, cfg)
 	cfg = cfg or {}
 	if cfg.Image == nil or cfg.Image == "" then cfg.Image = LOGO_URL end
 	local S, K = UI.stats, UI.keys
-	local gui = make("ScreenGui", { Name = "SHubHUD", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 95, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
+	local gui = make("ScreenGui", { Name = "VersikHUD", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 95, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = PlayerGui })
 	table.insert(Registry.extra, gui)
 	local GOOD, WARN, BAD = c(64, 196, 124), c(235, 178, 58), c(228, 76, 76)
 
@@ -2741,7 +3163,7 @@ function Hud.Build(window, cfg)
 
 	local sId = seg("id", 1)
 	segs.id.sep.Visible = false
-	local logo = logoTile(sId, 18, 4, cfg.Letter or "S", cfg.Image, nil, 10)
+	local logo = logoTile(sId, 18, 4, cfg.Letter or "V", cfg.Image, nil, 10)
 	logo.LayoutOrder = 1
 	local nameL = txt(sId, LocalPlayer.DisplayName, 2, true, "Text")
 
@@ -2768,8 +3190,8 @@ function Hud.Build(window, cfg)
 	local sPl = seg("players", 4)
 	local pli = iconBox(sPl)
 	pill(acc(make("Frame", { Size = udim2FromOffset(5, 5), Position = udim2FromOffset(4, 1), BorderSizePixel = 0, Parent = pli })))
-	local body = acc(make("Frame", { Size = udim2FromOffset(9, 5), Position = udim2FromOffset(2, 7), BorderSizePixel = 0, Parent = pli }))
-	make("UICorner", { CornerRadius = UDim.new(0, 4), Parent = body })
+	local pbody = acc(make("Frame", { Size = udim2FromOffset(9, 5), Position = udim2FromOffset(2, 7), BorderSizePixel = 0, Parent = pli }))
+	make("UICorner", { CornerRadius = UDim.new(0, 4), Parent = pbody })
 	local plV = txt(sPl, "--", 2, true, "Text")
 	txt(sPl, "players", 3, false, "SubText")
 
@@ -3047,8 +3469,8 @@ function Lib:BuildDiscord()
 		Transparency = NumberSequence.new({ kp(0, 0.72), kp(1, 0.94) }),
 		Parent = banner,
 	})
-	logoTile(banner, 36, 7, "S", LOGO_URL, udim2FromOffset(12, 10), 18)
-	label(banner, "S Hub Official Discord", { Font = BOLD, Size = 13, Box = udim2New(1, -60, 0, 17), Pos = udim2FromOffset(56, 10) })
+	logoTile(banner, 36, 7, "V", LOGO_URL, udim2FromOffset(12, 10), 18)
+	label(banner, "Versik Official Discord", { Font = BOLD, Size = 13, Box = udim2New(1, -60, 0, 17), Pos = udim2FromOffset(56, 10) })
 	label(banner, "Updates • Scripts • Support • Giveaways", { Size = 10, Role = "SubText", Box = udim2New(1, -60, 0, 14), Pos = udim2FromOffset(56, 27) })
 
 	local joinBtn = make("TextButton", {
@@ -3076,10 +3498,224 @@ function Lib:BuildDiscord()
 		testSec:AddProfile({ Username = tester.Name, Role = tester.Role, Badge = tester.Badge, Color = tester.Color })
 	end
 
-	local infoSec = tab:AddSection("About S Hub", "Right")
+	local infoSec = tab:AddSection("About Versik", "Right")
 	infoSec:AddCard({
-		Title = "S Hub  ·  v" .. Lib.Version,
+		Title = "Versik  ·  v" .. Lib.Version,
 		Body = ("Device Mode: %s\nClick any team profile card to copy their Discord username."):format(IsMobile and "Mobile (Touch Optimized)" or "Desktop (Keyboard & Mouse)"),
+	})
+end
+
+--------------------------------------------------------------------------------
+-- CUSTOM THEME STUDIO BUILDER
+--------------------------------------------------------------------------------
+local function buildThemeStudio(lookTab, Window, themeDD)
+	local studio = lookTab:AddSection("Custom Theme Studio", "Right")
+	studio:AddLabel("Design your own theme with full control over every UI color, save unlimited presets, or share codes.")
+
+	local draftName = "My Theme"
+	local draft = {}
+	local pickers = {}
+
+	local function loadIntoDraft(srcTheme)
+		local src = srcTheme or Themes[State.Theme] or Themes.Versik
+		for _, role in ipairs(THEME_ROLES) do
+			draft[role] = src[role] or Themes.Versik[role]
+			if pickers[role] then pickers[role].Set(draft[role], true) end
+		end
+	end
+	loadIntoDraft(Themes[State.Theme])
+
+	local livePreview = true
+	local function applyLiveDraft()
+		if not livePreview then return end
+		Themes["__LivePreview"] = table.clone(draft)
+		State.Theme = "__LivePreview"
+		if UI.look.customAccent then
+			State.Accent = nil
+			State.BaseAccent = nil
+			UI.look.customAccent = false
+		end
+		Window:RefreshTheme(true)
+	end
+
+	local nameBox = studio:AddTextbox({
+		Name = "Theme name", Default = draftName, Placeholder = "My Theme", MaxLength = 24,
+		Callback = function(t) draftName = (t ~= "" and t) or "My Theme" end,
+	})
+
+	studio:AddToggle({
+		Name = "Live preview edits", Desc = "Instantly preview picker changes on the menu",
+		Default = true, Callback = function(v) livePreview = v end,
+	})
+
+	local roleLabels = {
+		Background = "Window Background",
+		Surface    = "Sidebar & Section Surface",
+		Element    = "Control / Card Fill",
+		Hover      = "Card Hover Fill",
+		Stroke     = "Borders & Dividers",
+		Accent     = "Primary Accent",
+		Accent2    = "Secondary Gradient Accent",
+		Text       = "Primary Text",
+		SubText    = "Muted / Subtitle Text",
+	}
+
+	for _, role in ipairs(THEME_ROLES) do
+		pickers[role] = studio:AddColorPicker({
+			Name = roleLabels[role] or role,
+			Default = draft[role],
+			Callback = function(col)
+				draft[role] = col
+				applyLiveDraft()
+			end,
+		})
+	end
+
+	local function customNamesList()
+		local list = {}
+		for k in pairs(CustomThemes) do table.insert(list, k) end
+		table.sort(list)
+		return list
+	end
+
+	local savedDD
+	local function refreshThemeLists(selectName)
+		themeDD.Refresh(Lib.ThemeNames, true)
+		if selectName then themeDD.Set(selectName, true) end
+		if savedDD then
+			local cl = customNamesList()
+			savedDD.Refresh(#cl > 0 and cl or { "(No saved themes)" }, false)
+		end
+	end
+
+	studio:AddDivider("Actions & Presets")
+
+	studio:AddButton({
+		Name = "Copy colors from active theme",
+		Desc = "Loads the current theme into the studio pickers",
+		Callback = function()
+			local cur = Themes[State.Theme] or Themes.Versik
+			loadIntoDraft(cur)
+			Window:Notify("Theme Studio", "Loaded colors from current theme.", 2.5, "Info")
+		end,
+	})
+
+	studio:AddButton({
+		Name = "Generate harmonious dark theme",
+		Desc = "Auto-builds a clean cohesive palette from a random hue",
+		Callback = function()
+			local h = random()
+			local h2 = (h + 0.08 + random() * 0.12) % 1
+			local gen = theme(
+				Color3.fromHSV(h, 0.34, 0.07),
+				Color3.fromHSV(h, 0.32, 0.11),
+				Color3.fromHSV(h, 0.30, 0.16),
+				Color3.fromHSV(h, 0.28, 0.22),
+				Color3.fromHSV(h, 0.28, 0.34),
+				Color3.fromHSV(h, 0.72, 1.00),
+				Color3.fromHSV(h, 0.06, 0.97),
+				Color3.fromHSV(h, 0.14, 0.68),
+				Color3.fromHSV(h2, 0.74, 1.00)
+			)
+			loadIntoDraft(gen)
+			applyLiveDraft()
+		end,
+	})
+
+	studio:AddButton({
+		Name = "Save & apply custom theme",
+		Desc = "Saves to your theme gallery & config file",
+		Callback = function()
+			local clean = (nameBox.Get() or draftName):gsub("^%s+", ""):gsub("%s+$", "")
+			if clean == "" or clean == "__LivePreview" then clean = "Custom Theme" end
+			if BuiltInThemes[clean] then
+				clean = clean .. " (Custom)"
+				nameBox.Set(clean)
+			end
+			local savedCopy = table.clone(draft)
+			Lib:AddTheme(clean, savedCopy, true)
+			refreshThemeLists(clean)
+			Window:SetTheme(clean)
+			Lib:SaveConfig()
+			Window:Notify("Theme Studio", "Saved & applied '" .. clean .. "'!", 3, "Success")
+		end,
+	})
+
+	local initCustom = customNamesList()
+	savedDD = studio:AddDropdown({
+		Name = "Saved custom",
+		Options = #initCustom > 0 and initCustom or { "(No saved themes)" },
+		Callback = function(sel)
+			if CustomThemes[sel] then
+				nameBox.Set(sel)
+				draftName = sel
+				loadIntoDraft(CustomThemes[sel])
+				Window:SetTheme(sel)
+			end
+		end,
+	})
+
+	studio:AddButton({
+		Name = "Delete selected custom theme",
+		Callback = function()
+			local sel = savedDD.Get()
+			if sel and CustomThemes[sel] then
+				Lib:RemoveCustomTheme(sel)
+				refreshThemeLists(State.Theme)
+				Window:Notify("Theme Studio", "Deleted '" .. sel .. "'.", 2.5, "Warning")
+			else
+				Window:Notify("Theme Studio", "Select a saved custom theme first.", 2.5, "Info")
+			end
+		end,
+	})
+
+	local importCode = ""
+	local codeBox = studio:AddTextbox({
+		Name = "Share code", Placeholder = "Paste theme JSON here...",
+		Callback = function(t) importCode = t end,
+	})
+
+	studio:AddButton({
+		Name = "Export theme to clipboard",
+		Desc = "Copies shareable JSON code for your current studio palette",
+		Callback = function()
+			local payload = HttpService:JSONEncode({ name = nameBox.Get() or draftName, colors = serializeTheme(draft) })
+			codeBox.Set(payload)
+			local copy = setclipboard or toclipboard or (Clipboard and Clipboard.set)
+			if typeof(copy) == "function" then
+				pcall(copy, payload)
+				Window:Notify("Theme Studio", "Theme code copied to clipboard!", 3, "Success")
+			else
+				Window:Notify("Theme Studio", "Code placed in Share code box.", 3, "Info")
+			end
+		end,
+	})
+
+	studio:AddButton({
+		Name = "Import theme from code",
+		Desc = "Loads theme JSON from the Share code box",
+		Callback = function()
+			local raw = codeBox.Get()
+			if not raw or raw == "" then raw = importCode end
+			local ok, decoded = pcall(HttpService:JSONDecode, HttpService, raw or "")
+			if not ok or type(decoded) ~= "table" then
+				Window:Notify("Theme Studio", "Invalid theme code.", 3, "Error")
+				return
+			end
+			local colTbl = decoded.colors or decoded
+			local parsed = deserializeTheme(colTbl)
+			if not parsed then
+				Window:Notify("Theme Studio", "Could not parse theme colors.", 3, "Error")
+				return
+			end
+			if type(decoded.name) == "string" and decoded.name ~= "" then
+				draftName = decoded.name
+				nameBox.Set(draftName)
+			end
+			loadIntoDraft(parsed)
+			applyLiveDraft()
+			Window:Notify("Theme Studio", "Imported theme into studio! Click Save to keep it.", 3, "Success")
+		end,
 	})
 end
 
@@ -3097,8 +3733,8 @@ function Lib:BuildAppearance()
 	colors:AddThemeGallery({ Callback = function(n) Window:SetTheme(n) end })
 	Window:OnThemeChanged(function(n) themeDD.Set(n, true) end)
 	local useCustom = State.BaseAccent ~= nil
-	local customColor = State.BaseAccent or Color3.fromRGB(218, 48, 56)
-	colors:AddToggle({ Name = "Custom accent color", Desc = "Override the theme accent", Default = useCustom, Callback = function(on)
+	local customColor = State.BaseAccent or C("Accent")
+	colors:AddToggle({ Name = "Custom accent override", Desc = "Override only the accent of any theme", Default = useCustom, Callback = function(on)
 		useCustom = on
 		Window:SetAccent(on and customColor or nil)
 	end })
@@ -3109,13 +3745,23 @@ function Lib:BuildAppearance()
 	colors:AddToggle({ Name = "Rainbow accent", Desc = "Cycles the accent through every hue", Default = L.rainbow, Callback = function(v) Window:SetRainbow(v) end })
 	colors:AddSlider({ Name = "Rainbow speed", Min = 10, Max = 300, Default = pct(L.rainbowSpeed), Step = 10, Suffix = "%", Callback = function(v) L.rainbowSpeed = v / 100; saveSoon() end })
 
-	local winSec = look:AddSection("Window", "Left")
+	local vSec = look:AddSection("Versik 'V' Background", "Left")
+	vSec:AddToggle({ Name = "Show Versik 'V' emblem", Desc = "Renders the Versik V crest inside the menu", Default = L.vBg, Callback = function(v) Window:SetVBackdrop(v, nil, nil, nil) end })
+	vSec:AddDropdown({ Name = "Emblem style", Options = Lib.VBgStyles, Default = L.vBgStyle, Callback = function(st) Window:SetVBackdrop(nil, st, nil, nil) end })
+	vSec:AddSlider({ Name = "Emblem intensity", Min = 5, Max = 100, Default = pct(L.vBgOpacity), Step = 5, Suffix = "%", Callback = function(v) Window:SetVBackdrop(nil, nil, v / 100, nil) end })
+	vSec:AddToggle({ Name = "Breathing & rising sparks", Desc = "Animates the V crest with subtle energy sparks", Default = L.vBgAnim, Callback = function(v) Window:SetVBackdrop(nil, nil, nil, v) end })
+
+	local winSec = look:AddSection("Window & Movement Fade", "Left")
+	winSec:AddToggle({ Name = "Fade when moving", Desc = "Makes the menu slightly transparent while your character moves", Default = L.moveFade, Callback = function(v) Window:SetMoveFade(v) end })
+	winSec:AddSlider({ Name = "Movement transparency", Min = 10, Max = 80, Default = pct(L.moveFadeAmount), Step = 5, Suffix = "%", Callback = function(v) Window:SetMoveFadeAmount(v / 100) end })
+	winSec:AddSlider({ Name = "Movement fade speed", Min = 2, Max = 20, Default = L.moveFadeSpeed, Step = 1, Callback = function(v) L.moveFadeSpeed = v; saveSoon() end })
 	winSec:AddSlider({ Name = "Window opacity", Min = 35, Max = 100, Default = pct(L.opacity), Suffix = "%", Callback = function(v) Window:SetOpacity(v / 100) end })
 	winSec:AddSlider({ Name = "Roundness", Min = 0, Max = 150, Default = pct(L.rounding), Step = 5, Suffix = "%", Callback = function(v) Window:SetRounding(v / 100) end })
 	winSec:AddSlider({ Name = "UI scale", Min = 60, Max = 150, Default = pct(L.scale), Step = 5, Suffix = "%", Callback = function(v) Window:SetScale(v / 100) end })
-	winSec:AddToggle({ Name = "Animated border", Desc = "Spinning accent outline", Default = L.border, Callback = function(v) Window:SetBorder(v) end })
-	winSec:AddToggle({ Name = "Ambient glow", Desc = "Soft accent glow around the hub", Default = L.glow, Callback = function(v) Window:SetGlow(v) end })
-	winSec:AddToggle({ Name = "Background blur", Desc = "Blurs the game while the menu is open", Default = L.blur, Callback = function(v) Window:SetBlur(v) end })
+	winSec:AddToggle({ Name = "Animated border", Desc = "Spinning dual-accent outline", Default = L.border, Callback = function(v) Window:SetBorder(v) end })
+	winSec:AddToggle({ Name = "Ambient glow", Desc = "Soft accent aura around the hub", Default = L.glow, Callback = function(v) Window:SetGlow(v) end })
+	winSec:AddToggle({ Name = "Hover sheen & scanbeam", Desc = "Light sweep on cards and header bar", Default = L.shimmer, Callback = function(v) Window:SetShimmer(v) end })
+	winSec:AddToggle({ Name = "Background blur", Desc = "Blurs the 3D world while the menu is open", Default = L.blur, Callback = function(v) Window:SetBlur(v) end })
 	winSec:AddToggle({ Name = "Click ripples", Default = L.ripple, Callback = function(v) Window:SetRipple(v) end })
 	if not IsMobile then
 		local menuKey = Enum.KeyCode.RightShift
@@ -3150,6 +3796,8 @@ function Lib:BuildAppearance()
 		keySec:AddButton({ Name = "Reset position", Callback = function() Hud.ResetKeys() end })
 	end
 
+	buildThemeStudio(look, Window, themeDD)
+
 	local fxSec = look:AddSection("Screen Effects", "Right")
 	fxSec:AddToggle({ Name = "Enable effects", Default = F.on, Callback = function(v) FX.Set("on", v) end })
 	fxSec:AddToggle({ Name = "Only while menu is open", Desc = "Fades out when the hub is minimized", Default = F.menuOnly, Callback = function(v) FX.Set("menuOnly", v) end })
@@ -3158,21 +3806,25 @@ function Lib:BuildAppearance()
 	fxSec:AddSlider({ Name = "Opacity", Min = 0, Max = 100, Default = pct(F.opacity), Suffix = "%", Callback = function(v) FX.Set("opacity", v / 100) end })
 	fxSec:AddSlider({ Name = "Density", Min = 20, Max = 300, Default = pct(F.density), Step = 10, Suffix = "%", Callback = function(v) FX.Set("density", v / 100) end })
 	fxSec:AddSlider({ Name = "Speed", Min = 20, Max = 300, Default = pct(F.speed), Step = 10, Suffix = "%", Callback = function(v) FX.Set("speed", v / 100) end })
-	fxSec:AddToggle({ Name = "Decorations", Desc = "Santa sleigh, ornaments, lights, snowmen, moon...", Default = F.deco, Callback = function(v) FX.Set("deco", v) end })
-	fxSec:AddToggle({ Name = "Lightning", Desc = "Storm flashes (Halloween / Neon Rain)", Default = F.lightning, Callback = function(v) FX.Set("lightning", v) end })
+	fxSec:AddToggle({ Name = "Ambient bokeh orbs", Desc = "Soft drifting glow spheres in the backdrop", Default = F.bokeh, Callback = function(v) FX.Set("bokeh", v) end })
+	if not IsMobile then
+		fxSec:AddToggle({ Name = "Interactive particles", Desc = "Particles gently react to your cursor", Default = F.interactive, Callback = function(v) FX.Set("interactive", v) end })
+	end
+	fxSec:AddToggle({ Name = "Decorations", Desc = "Versik wings, aurora, sleigh, ornaments, moon...", Default = F.deco, Callback = function(v) FX.Set("deco", v) end })
+	fxSec:AddToggle({ Name = "Lightning", Desc = "Storm flashes (Tempest / Halloween / Neon Rain)", Default = F.lightning, Callback = function(v) FX.Set("lightning", v) end })
 	fxSec:AddToggle({ Name = "Vignette", Default = F.vignette, Callback = function(v) FX.Set("vignette", v) end })
 	fxSec:AddSlider({ Name = "Vignette strength", Min = 0, Max = 100, Default = pct(F.vignetteStrength), Suffix = "%", Callback = function(v) FX.Set("vignetteStrength", v / 100) end })
 	fxSec:AddSlider({ Name = "Fade time", Min = 10, Max = 150, Default = pct(F.fade), Step = 5, Suffix = "%", Callback = function(v) FX.Set("fade", v / 100) end })
 
 	local cursorSec = look:AddSection("Touch & Cursor Effects", "Right")
 	if not IsMobile then
-		cursorSec:AddToggle({ Name = "Cursor trail", Desc = "Glowing accent trail while the menu is open", Default = F.trail, Callback = function(v) FX.Set("trail", v) end })
+		cursorSec:AddToggle({ Name = "Cursor trail", Desc = "Glowing dual-accent trail while the menu is open", Default = F.trail, Callback = function(v) FX.Set("trail", v) end })
 	end
-	cursorSec:AddToggle({ Name = "Tap / click burst", Desc = "Particle pop on every tap or click", Default = F.burst, Callback = function(v) FX.Set("burst", v) end })
+	cursorSec:AddToggle({ Name = "Tap / click shockwave", Desc = "Ring wave + particle pop on every tap or click", Default = F.burst, Callback = function(v) FX.Set("burst", v) end })
 
 	local launcherSec = look:AddSection("Launcher", "Right")
-	local lLetter, lSize = "S", Lib.IsMobile and 48 or 42
-	launcherSec:AddTextbox({ Name = "Letter", Default = "S", Placeholder = "S", MaxLength = 2, Callback = function(t)
+	local lLetter, lSize = "V", Lib.IsMobile and 48 or 42
+	launcherSec:AddTextbox({ Name = "Letter", Default = "V", Placeholder = "V", MaxLength = 2, Callback = function(t)
 		if t ~= "" then lLetter = t; Window:SetLauncher(lLetter, lSize) end
 	end })
 	launcherSec:AddSlider({ Name = "Size", Min = 34, Max = 80, Default = lSize, Suffix = "px", Callback = function(v)
@@ -3182,10 +3834,10 @@ function Lib:BuildAppearance()
 	launcherSec:AddButton({ Name = "Minimize to launcher", Desc = "Collapse the hub into the draggable launcher", Callback = function() Window:SetVisible(false) end })
 
 	local cfgSec = look:AddSection("Config", "Right")
-	cfgSec:AddToggle({ Name = "Auto save", Desc = "Writes settings to " .. CONFIG_FILE, Default = Lib.AutoSave, Callback = function(v) Lib.AutoSave = v end })
+	cfgSec:AddToggle({ Name = "Auto save", Desc = "Writes settings & custom themes to " .. CONFIG_FILE, Default = Lib.AutoSave, Callback = function(v) Lib.AutoSave = v end })
 	cfgSec:AddButton({ Name = "Save now", Callback = function()
 		Lib:SaveConfig()
-		if canFile() then Window:Notify("Config", "Settings saved.", 3, "Success")
+		if canFile() then Window:Notify("Config", "Settings & custom themes saved.", 3, "Success")
 		else Window:Notify("Config", "This executor has no file access.", 3, "Warning") end
 	end })
 	cfgSec:AddButton({ Name = "Test notifications", Desc = "Preview every toast style", Callback = function()
@@ -3240,7 +3892,7 @@ local function build(def)
 	local function run(on)
 		h.state = on
 		local ok, err = pcall(def.Apply, on, h.values, h)
-		if not ok then warn(("[SHub] %s: %s"):format(def.Id, tostring(err))) end
+		if not ok then warn(("[Versik] %s: %s"):format(def.Id, tostring(err))) end
 		saveSoon()
 	end
 
@@ -3276,7 +3928,7 @@ local function build(def)
 			saveSoon()
 		end
 		local adder = sec["Add" .. kind]
-		if adder then adder(sec, o) else warn("[SHub] unknown setting type: " .. tostring(kind)) end
+		if adder then adder(sec, o) else warn("[Versik] unknown setting type: " .. tostring(kind)) end
 	end
 
 	Registry.add(h)
