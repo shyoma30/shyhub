@@ -3697,7 +3697,7 @@ local function buildThemeStudio(lookTab, Window, themeDD)
 		Callback = function()
 			local raw = codeBox.Get()
 			if not raw or raw == "" then raw = importCode end
-			local ok, decoded = pcall(HttpService:JSONDecode, HttpService, raw or "")
+			local ok, decoded = pcall(function() return HttpService:JSONDecode(raw or "") end)
 			if not ok or type(decoded) ~= "table" then
 				Window:Notify("Theme Studio", "Invalid theme code.", 3, "Error")
 				return
