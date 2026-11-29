@@ -1608,7 +1608,7 @@ local function isCharacterMoving()
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if hum and hum.MoveDirection.Magnitude > 0.05 then return true end
 	local hrp = char:FindFirstChild("HumanoidRootPart")
-	if hrp then
+	if hrp and hrp:IsA("BasePart") then
 		local vel = hrp.AssemblyLinearVelocity
 		local horiz = sqrt(vel.X * vel.X + vel.Z * vel.Z)
 		if horiz > 1.5 or abs(vel.Y) > 2.5 then return true end
