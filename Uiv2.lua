@@ -196,7 +196,7 @@ Lib.UI = {
 		theme = "", accent = "", customAccent = false, rainbow = false, rainbowSpeed = 1,
 		border = true, glow = true, blur = false, ripple = true, shimmer = true,
 		opacity = 0.94, rounding = 1, scale = 1,
-		vBg = true, vBgStyle = "Double Wing V", vBgOpacity = 0.52, vBgAnim = true,
+		vBg = true, vBgStyle = "Corner Float", vBgOpacity = 0.55, vBgAnim = true,
 		moveFade = true, moveFadeAmount = 0.38, moveFadeSpeed = 8,
 	},
 }
@@ -617,9 +617,9 @@ local function logoTile(parent, size, radius, letter, image, pos, textSize)
 end
 
 --------------------------------------------------------------------------------
--- Versik "V" Background Emblem Builder (inside Window Body)
+-- Versik "V" Corner Background Builder (inside Window Body)
 --------------------------------------------------------------------------------
-local VBgStyles = { "Double Wing V", "Geometric Chevron", "Cyber Monogram", "Minimal V" }
+local VBgStyles = { "Corner Float", "Corner Bounce", "Dual Corners", "Minimal Corner" }
 Lib.VBgStyles = VBgStyles
 
 local function buildVersikBackground(body, sideW, TOP_H)
@@ -633,13 +633,13 @@ local function buildVersikBackground(body, sideW, TOP_H)
 		Parent = body,
 	})
 
-	local state = { parts = {}, grads = {}, halo = nil, crest = nil, sub = nil, apex = nil }
+	local state = { parts = {}, grads = {}, items = {}, bx = 0.84, by = 0.78, vx = 0.085, vy = 0.065 }
 
 	local function clearParts()
 		layer:ClearAllChildren()
 		table.clear(state.parts)
 		table.clear(state.grads)
-		state.halo, state.crest, state.sub, state.apex = nil, nil, nil, nil
+		table.clear(state.items)
 	end
 
 	local function addPart(inst, baseTrans, prop)
@@ -648,26 +648,65 @@ local function buildVersikBackground(body, sideW, TOP_H)
 		return inst
 	end
 
-	local function wingBar(parent, xScale, yScale, w, h, rot, baseT, useAccent2)
-		local f = make("Frame", {
-			Size = udim2FromOffset(w, h),
+	local function makeVNode(xScale, yScale, sz, baseT, swapGrad)
+		local holderF = make("Frame", {
+			Size = udim2FromOffset(sz, sz),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = udim2FromScale(xScale, yScale),
-			Rotation = rot,
-			BackgroundColor3 = WHITE,
-			BorderSizePixel = 0,
+			BackgroundTransparency = 1,
 			ZIndex = 0,
-			Parent = parent,
+			Parent = layer,
 		})
-		pill(f)
-		local g = make("UIGradient", {
-			Rotation = 90,
-			Transparency = NumberSequence.new({ kp(0, 0.78), kp(0.45, 0.05), kp(0.85, 0), kp(1, 0.35) }),
-			Parent = f,
+		local sc = make("UIScale", { Scale = 1, Parent = holderF })
+
+		local halo = make("ImageLabel", {
+			Image = "rbxassetid://6015897843",
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(49, 49, 450, 450),
+			Size = udim2FromScale(1.45, 1.45),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = udim2FromScale(0.5, 0.5),
+			BackgroundTransparency = 1,
+			ZIndex = 0,
+			Parent = holderF,
 		})
-		table.insert(state.grads, { g = g, swap = useAccent2 })
-		addPart(f, baseT)
-		return f
+		addPart(halo, clamp(baseT + 0.16, 0, 0.96), "ImageTransparency")
+
+		local shadowV = make("TextLabel", {
+			Size = udim2FromScale(1, 1),
+			Position = udim2FromOffset(3, 4),
+			BackgroundTransparency = 1,
+			Text = "V",
+			Font = Enum.Font.GothamBlack,
+			TextSize = floor(sz * 0.82),
+			TextColor3 = WHITE,
+			ZIndex = 0,
+			Parent = holderF,
+		})
+		local sg = make("UIGradient", { Rotation = 135, Parent = shadowV })
+		table.insert(state.grads, { g = sg, swap = not swapGrad })
+		addPart(shadowV, clamp(baseT + 0.14, 0, 0.96), "TextTransparency")
+
+		local mainV = make("TextLabel", {
+			Size = udim2FromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = "V",
+			Font = Enum.Font.GothamBlack,
+			TextSize = floor(sz * 0.82),
+			TextColor3 = WHITE,
+			ZIndex = 0,
+			Parent = holderF,
+		})
+		local mg = make("UIGradient", { Rotation = 45, Parent = mainV })
+		table.insert(state.grads, { g = mg, swap = swapGrad })
+		addPart(mainV, baseT, "TextTransparency")
+
+		local item = {
+			f = holderF, sc = sc, halo = halo, mainV = mainV, shadowV = shadowV,
+			grad = mg, sgrad = sg, x0 = xScale, y0 = yScale, sz = sz,
+		}
+		table.insert(state.items, item)
+		return item
 	end
 
 	function state.rebuild()
@@ -677,136 +716,22 @@ local function buildVersikBackground(body, sideW, TOP_H)
 			return
 		end
 		layer.Visible = true
+		if not table.find(VBgStyles, UI.look.vBgStyle) then
+			UI.look.vBgStyle = "Corner Float"
+		end
 		local style = UI.look.vBgStyle
-		local u = IsMobile and 0.74 or 1
+		local u = IsMobile and 0.76 or 1
 
-		-- Soft ambient core glow behind the V
-		local halo = make("ImageLabel", {
-			Image = "rbxassetid://6015897843",
-			ScaleType = Enum.ScaleType.Slice,
-			SliceCenter = Rect.new(49, 49, 450, 450),
-			Size = udim2FromOffset(floor(340 * u), floor(300 * u)),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = udim2FromScale(0.5, 0.52),
-			BackgroundTransparency = 1,
-			ZIndex = 0,
-			Parent = layer,
-		})
-		state.halo = addPart(halo, 0.84, "ImageTransparency")
-
-		local center = make("Frame", {
-			Size = udim2FromOffset(floor(320 * u), floor(280 * u)),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = udim2FromScale(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 0,
-			Parent = layer,
-		})
-		state.crest = center
-		local crestScale = make("UIScale", { Scale = 1, Parent = center })
-		state.crestScale = crestScale
-
-		if style == "Double Wing V" then
-			-- Primary outer V wings
-			wingBar(center, 0.34, 0.48, floor(18 * u), floor(235 * u), -27, 0.68, false)
-			wingBar(center, 0.66, 0.48, floor(18 * u), floor(235 * u), 27, 0.68, true)
-			-- Inner sharp V chevron
-			wingBar(center, 0.395, 0.40, floor(9 * u), floor(168 * u), -27, 0.56, true)
-			wingBar(center, 0.605, 0.40, floor(9 * u), floor(168 * u), 27, 0.56, false)
-			-- Upper flared wing accents
-			wingBar(center, 0.21, 0.27, floor(6 * u), floor(96 * u), -48, 0.76, false)
-			wingBar(center, 0.79, 0.27, floor(6 * u), floor(96 * u), 48, 0.76, true)
-			-- Glowing diamond vertex at V bottom
-			local apex = make("Frame", {
-				Size = udim2FromOffset(floor(16 * u), floor(16 * u)),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(0.5, 0.845),
-				Rotation = 45,
-				BorderSizePixel = 0,
-				ZIndex = 0,
-				Parent = center,
-			})
-			round(apex, 3)
-			state.apex = addPart(apex, 0.45)
-			local sub = make("TextLabel", {
-				Size = udim2FromOffset(floor(220 * u), 18),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(0.5, 0.94),
-				BackgroundTransparency = 1,
-				Text = "V  E  R  S  I  K",
-				Font = BOLD,
-				TextSize = floor(11 * u),
-				ZIndex = 0,
-				Parent = center,
-			})
-			state.sub = addPart(sub, 0.74, "TextTransparency")
-
-		elseif style == "Geometric Chevron" then
-			for i = 1, 3 do
-				local spread = 0.13 + i * 0.065
-				local y = 0.28 + i * 0.12
-				local len = floor((115 + i * 38) * u)
-				local thick = floor(max(4, (14 - i * 3)) * u)
-				wingBar(center, 0.5 - spread, y, thick, len, -30, 0.56 + i * 0.08, i % 2 == 0)
-				wingBar(center, 0.5 + spread, y, thick, len, 30, 0.56 + i * 0.08, i % 2 == 1)
-			end
-			local ring = make("Frame", {
-				Size = udim2FromOffset(floor(230 * u), floor(230 * u)),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(0.5, 0.48),
-				BackgroundTransparency = 1,
-				Parent = center,
-			})
-			pill(ring)
-			local rs = make("UIStroke", { Thickness = 1.2, Parent = ring })
-			state.ringStroke = rs
-			addPart(rs, 0.82, "Transparency")
-
-		elseif style == "Cyber Monogram" then
-			for i = 1, 7 do
-				local gl = make("Frame", {
-					Size = udim2New(1, 0, 0, 1),
-					Position = udim2FromScale(0, i / 8),
-					BorderSizePixel = 0,
-					ZIndex = 0,
-					Parent = layer,
-				})
-				table.insert(state.grads, { frame = gl })
-				addPart(gl, 0.91)
-			end
-			wingBar(center, 0.35, 0.47, floor(22 * u), floor(228 * u), -26, 0.64, false)
-			wingBar(center, 0.65, 0.47, floor(22 * u), floor(228 * u), 26, 0.64, true)
-			local slash = wingBar(center, 0.52, 0.46, floor(4 * u), floor(260 * u), 26, 0.52, true)
-			slash.ZIndex = 0
-			local sub = make("TextLabel", {
-				Size = udim2FromOffset(floor(260 * u), 22),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(0.5, 0.14),
-				BackgroundTransparency = 1,
-				Text = "// VERSIK SYSTEM //",
-				Font = Enum.Font.Code,
-				TextSize = floor(11 * u),
-				ZIndex = 0,
-				Parent = center,
-			})
-			state.sub = addPart(sub, 0.72, "TextTransparency")
-
-		else -- Minimal V
-			local bigV = make("TextLabel", {
-				Size = udim2FromOffset(floor(280 * u), floor(280 * u)),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(0.5, 0.5),
-				BackgroundTransparency = 1,
-				Text = "V",
-				Font = Enum.Font.GothamBlack,
-				TextSize = floor(220 * u),
-				TextColor3 = WHITE,
-				ZIndex = 0,
-				Parent = center,
-			})
-			local vg = make("UIGradient", { Rotation = 55, Parent = bigV })
-			table.insert(state.grads, { g = vg, swap = false })
-			addPart(bigV, 0.72, "TextTransparency")
+		if style == "Corner Float" then
+			makeVNode(0.84, 0.76, floor(145 * u), 0.62, false)
+		elseif style == "Corner Bounce" then
+			state.bx, state.by = 0.82, 0.74
+			makeVNode(state.bx, state.by, floor(130 * u), 0.58, false)
+		elseif style == "Dual Corners" then
+			makeVNode(0.85, 0.77, floor(135 * u), 0.64, false)
+			makeVNode(0.15, 0.22, floor(105 * u), 0.72, true)
+		else -- Minimal Corner
+			makeVNode(0.87, 0.80, floor(120 * u), 0.68, false)
 		end
 
 		state.paint()
@@ -815,15 +740,12 @@ local function buildVersikBackground(body, sideW, TOP_H)
 
 	function state.paint()
 		local a1, a2 = C("Accent"), C("Accent2")
-		if state.halo and state.halo.Parent then state.halo.ImageColor3 = a1 end
-		if state.apex and state.apex.Parent then state.apex.BackgroundColor3 = a2 end
-		if state.sub and state.sub.Parent then state.sub.TextColor3 = a1 end
-		if state.ringStroke and state.ringStroke.Parent then state.ringStroke.Color = a1 end
+		for _, it in ipairs(state.items) do
+			if it.halo and it.halo.Parent then it.halo.ImageColor3 = a1 end
+		end
 		for _, item in ipairs(state.grads) do
 			if item.g and item.g.Parent then
 				item.g.Color = item.swap and ColorSequence.new(a2, a1) or ColorSequence.new(a1, a2)
-			elseif item.frame and item.frame.Parent then
-				item.frame.BackgroundColor3 = a1
 			end
 		end
 	end
@@ -838,43 +760,47 @@ local function buildVersikBackground(body, sideW, TOP_H)
 		end
 	end
 
-	local sparkAcc = 0
 	function state.step(dt, clock)
 		if not UI.look.vBg or not layer.Visible then return end
+		local style = UI.look.vBgStyle
 		if UI.look.vBgAnim then
-			local wave = sin(clock * 1.6)
-			if state.crestScale and state.crestScale.Parent then
-				state.crestScale.Scale = 1 + wave * 0.022
-			end
-			if state.crest and state.crest.Parent then
-				state.crest.Position = udim2New(0.5, 0, 0.5, floor(sin(clock * 1.1) * 4))
-			end
+			local wave = sin(clock * 1.8)
 			state.applyOpacity(wave * 0.06)
 
-			sparkAcc += dt
-			if sparkAcc >= 0.28 and state.crest and state.crest.Parent then
-				sparkAcc = 0
-				local sp = make("Frame", {
-					Size = udim2FromOffset(random(3, 5), random(3, 5)),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = udim2FromScale(0.32 + random() * 0.36, 0.62 + random() * 0.22),
-					BackgroundColor3 = (random() < 0.5) and C("Accent") or C("Accent2"),
-					BackgroundTransparency = clamp(1 - 0.55 * UI.look.vBgOpacity, 0.2, 0.95),
-					BorderSizePixel = 0,
-					ZIndex = 0,
-					Parent = state.crest,
-				})
-				pill(sp)
-				local driftX = (random() - 0.5) * 0.14
-				tween(sp, {
-					Position = udim2FromScale(sp.Position.X.Scale + driftX, sp.Position.Y.Scale - (0.18 + random() * 0.16)),
-					BackgroundTransparency = 1,
-					Size = udim2FromOffset(0, 0),
-				}, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
-				task.delay(1.15, function() if sp.Parent then sp:Destroy() end end)
+			for idx, it in ipairs(state.items) do
+				if it.f and it.f.Parent then
+					local ph = (idx - 1) * 2.2
+					it.grad.Rotation = (clock * 38 + idx * 60) % 360
+					it.sgrad.Rotation = (180 + clock * 38 + idx * 60) % 360
+					it.sc.Scale = 1 + sin(clock * 1.6 + ph) * 0.05
+
+					if style == "Corner Bounce" and idx == 1 then
+						state.bx += state.vx * dt
+						state.by += state.vy * dt
+						if state.bx > 0.88 then state.bx = 0.88; state.vx = -abs(state.vx)
+						elseif state.bx < 0.12 then state.bx = 0.12; state.vx = abs(state.vx) end
+						if state.by > 0.82 then state.by = 0.82; state.vy = -abs(state.vy)
+						elseif state.by < 0.18 then state.by = 0.18; state.vy = abs(state.vy) end
+						it.f.Position = udim2FromScale(state.bx, state.by)
+						it.f.Rotation = sin(clock * 1.5) * 7
+					else
+						local dx = sin(clock * 1.1 + ph) * 0.035
+						local dy = cos(clock * 1.4 + ph) * 0.04
+						it.f.Position = udim2FromScale(it.x0 + dx, it.y0 + dy)
+						it.f.Rotation = sin(clock * 1.2 + ph) * 8
+						it.shadowV.Position = udim2FromOffset(floor(3 + sin(clock * 1.8) * 2), floor(4 + cos(clock * 1.8) * 2))
+					end
+				end
 			end
 		else
 			state.applyOpacity(0)
+			for _, it in ipairs(state.items) do
+				if it.f and it.f.Parent then
+					it.f.Position = udim2FromScale(it.x0, it.y0)
+					it.f.Rotation = 0
+					it.sc.Scale = 1
+				end
+			end
 		end
 	end
 
@@ -2396,10 +2322,11 @@ local function mix(a, b, t) return a + (b - a) * t end
 local FXStyles = {
 	["Versik Sovereign"] = {
 		colors = { c(158, 96, 255), c(64, 224, 255), c(215, 180, 255), c(255, 255, 255) },
-		glyphs = { "∨", "✦", "◇", "✧", "⋆" },
+		glyphs = { "V", "✦", "✧", "•" },
+		font = Enum.Font.GothamBlack,
 		textColors = { c(168, 112, 255), c(72, 228, 255), c(236, 220, 255), c(255, 255, 255) },
-		size = { 8, 17 }, vx = { -0.012, 0.012 }, vy = { -0.055, -0.018 },
-		sway = 0.022, spin = 28, glow = true, twinkle = true, shooting = true, count = 82, vig = c(18, 10, 42), deco = "versik",
+		size = { 9, 18 }, vx = { -0.012, 0.012 }, vy = { -0.055, -0.018 },
+		sway = 0.022, spin = 24, glow = true, twinkle = true, shooting = true, count = 78, vig = c(18, 10, 42), deco = "versik",
 	},
 	["Plasma Vortex"] = {
 		colors = { c(255, 64, 180), c(120, 88, 255), c(0, 232, 255), c(255, 190, 92) },
@@ -2573,49 +2500,53 @@ function FX.Build(window)
 		local a1 = fx.tint == "Theme" and C("Accent") or c(154, 92, 255)
 		local a2 = fx.tint == "Theme" and C("Accent2") or c(56, 218, 255)
 
-		-- Ambient background V-wings across the screen
-		local function screenWing(xS, yS, w, h, rot, col1, col2, baseT)
-			local f = make("Frame", {
-				Size = udim2FromOffset(floor(w * u), floor(h * u)),
+		local cornersSpec = {
+			{ x = 0.90, y = 0.84, sz = 140, swap = false },
+			{ x = 0.10, y = 0.84, sz = 115, swap = true },
+			{ x = 0.91, y = 0.16, sz = 95,  swap = true },
+			{ x = 0.09, y = 0.16, sz = 95,  swap = false },
+		}
+
+		for i, cs in ipairs(cornersSpec) do
+			local sz = floor(cs.sz * u)
+			local pos = udim2FromScale(cs.x, cs.y)
+			local halo = disc(layer, sz * 1.75, pos, cs.swap and a2 or a1, 3)
+			local haloIt = D(halo, "BackgroundTransparency", 0.92)
+
+			local vLbl = make("TextLabel", {
+				Size = udim2FromOffset(sz, sz),
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = udim2FromScale(xS, yS),
-				Rotation = rot,
-				BackgroundColor3 = WHITE,
-				BorderSizePixel = 0,
-				ZIndex = 3,
+				Position = pos,
+				BackgroundTransparency = 1,
+				Text = "V",
+				Font = Enum.Font.GothamBlack,
+				TextSize = floor(sz * 0.82),
+				TextColor3 = WHITE,
+				ZIndex = 4,
 				Parent = layer,
 			})
-			pill(f)
-			make("UIGradient", {
-				Rotation = 90,
-				Color = ColorSequence.new(col1, col2),
-				Transparency = NumberSequence.new({ kp(0, 1), kp(0.45, 0.25), kp(0.85, 0.08), kp(1, 0.65) }),
-				Parent = f,
+			local vg = make("UIGradient", {
+				Rotation = 45,
+				Color = cs.swap and ColorSequence.new(a2, a1) or ColorSequence.new(a1, a2),
+				Parent = vLbl,
 			})
-			return f, D(f, "BackgroundTransparency", baseT)
+			local vIt = D(vLbl, "TextTransparency", 0.72)
+
+			table.insert(ticks, function(_, t)
+				local ph = i * 1.7
+				local sp = fx.speed
+				local dx = sin(t * 0.9 * sp + ph) * 0.022
+				local dy = cos(t * 1.15 * sp + ph) * 0.028
+				local curPos = udim2FromScale(cs.x + dx, cs.y + dy)
+				vLbl.Position = curPos
+				halo.Position = curPos
+				vLbl.Rotation = sin(t * 1.1 * sp + ph) * 9
+				vg.Rotation = (t * 32 * sp + i * 75) % 360
+				local pulse = 0.5 + 0.5 * sin(t * 1.6 * sp + ph)
+				vIt.base = 0.66 + 0.12 * pulse
+				haloIt.base = 0.90 + 0.05 * pulse
+			end)
 		end
-
-		local wL, itL = screenWing(0.35, 0.52, 28, 520, -28, a1, a2, 0.84)
-		local wR, itR = screenWing(0.65, 0.52, 28, 520, 28, a2, a1, 0.84)
-		local iL, itIL = screenWing(0.41, 0.44, 12, 360, -28, a2, a1, 0.78)
-		local iR, itIR = screenWing(0.59, 0.44, 12, 360, 28, a1, a2, 0.78)
-
-		local coreHalo = disc(layer, 380 * u, udim2FromScale(0.5, 0.55), a1, 3)
-		local haloIt = D(coreHalo, "BackgroundTransparency", 0.93)
-
-		table.insert(ticks, function(_, t)
-			local pulse = 0.5 + 0.5 * sin(t * 1.4 * fx.speed)
-			local drift = sin(t * 0.9) * 0.01
-			wL.Position = udim2FromScale(0.35, 0.52 + drift)
-			wR.Position = udim2FromScale(0.65, 0.52 + drift)
-			iL.Position = udim2FromScale(0.41, 0.44 - drift * 0.8)
-			iR.Position = udim2FromScale(0.59, 0.44 - drift * 0.8)
-			itL.base = 0.80 + 0.08 * pulse
-			itR.base = 0.80 + 0.08 * pulse
-			itIL.base = 0.74 + 0.10 * (1 - pulse)
-			itIR.base = 0.74 + 0.10 * (1 - pulse)
-			haloIt.base = 0.91 + 0.04 * pulse
-		end)
 	end
 
 	function Deco.christmas(layer)
@@ -3745,11 +3676,11 @@ function Lib:BuildAppearance()
 	colors:AddToggle({ Name = "Rainbow accent", Desc = "Cycles the accent through every hue", Default = L.rainbow, Callback = function(v) Window:SetRainbow(v) end })
 	colors:AddSlider({ Name = "Rainbow speed", Min = 10, Max = 300, Default = pct(L.rainbowSpeed), Step = 10, Suffix = "%", Callback = function(v) L.rainbowSpeed = v / 100; saveSoon() end })
 
-	local vSec = look:AddSection("Versik 'V' Background", "Left")
-	vSec:AddToggle({ Name = "Show Versik 'V' emblem", Desc = "Renders the Versik V crest inside the menu", Default = L.vBg, Callback = function(v) Window:SetVBackdrop(v, nil, nil, nil) end })
-	vSec:AddDropdown({ Name = "Emblem style", Options = Lib.VBgStyles, Default = L.vBgStyle, Callback = function(st) Window:SetVBackdrop(nil, st, nil, nil) end })
-	vSec:AddSlider({ Name = "Emblem intensity", Min = 5, Max = 100, Default = pct(L.vBgOpacity), Step = 5, Suffix = "%", Callback = function(v) Window:SetVBackdrop(nil, nil, v / 100, nil) end })
-	vSec:AddToggle({ Name = "Breathing & rising sparks", Desc = "Animates the V crest with subtle energy sparks", Default = L.vBgAnim, Callback = function(v) Window:SetVBackdrop(nil, nil, nil, v) end })
+	local vSec = look:AddSection("Background 'V'", "Left")
+	vSec:AddToggle({ Name = "Show corner 'V'", Desc = "Renders a glowing V in the corner of the menu", Default = L.vBg, Callback = function(v) Window:SetVBackdrop(v, nil, nil, nil) end })
+	vSec:AddDropdown({ Name = "Motion style", Options = Lib.VBgStyles, Default = L.vBgStyle, Callback = function(st) Window:SetVBackdrop(nil, st, nil, nil) end })
+	vSec:AddSlider({ Name = "V opacity", Min = 5, Max = 100, Default = pct(L.vBgOpacity), Step = 5, Suffix = "%", Callback = function(v) Window:SetVBackdrop(nil, nil, v / 100, nil) end })
+	vSec:AddToggle({ Name = "Animate corner 'V'", Desc = "Smooth floating motion & rotating gradient", Default = L.vBgAnim, Callback = function(v) Window:SetVBackdrop(nil, nil, nil, v) end })
 
 	local winSec = look:AddSection("Window & Movement Fade", "Left")
 	winSec:AddToggle({ Name = "Fade when moving", Desc = "Makes the menu slightly transparent while your character moves", Default = L.moveFade, Callback = function(v) Window:SetMoveFade(v) end })
