@@ -226,7 +226,7 @@ end
 function Lib:LoadConfig()
 	if not canFile() then return end
 	pcall(function()
-		local path = isfile(CONFIG_FILE) and CONFIG_FILE or (isfile("Versik_config.json") and "Versik_config.json" or nil)
+		local path = isfile(CONFIG_FILE) and CONFIG_FILE or (isfile("Versik_config.json") and "Versik_config.json" or (isfile("SHub_config.json") and "SHub_config.json" or nil))
 		if not path then return end
 		local data = HttpService:JSONDecode(readfile(path))
 		if type(data.customThemes) == "table" then
@@ -3562,6 +3562,17 @@ function Lib:BuildAppearance()
 		cursorSec:AddToggle({ Name = "Cursor trail", Default = F.trail, Callback = function(v) FX.Set("trail", v) end })
 	end
 	cursorSec:AddToggle({ Name = "Click shockwave", Default = F.burst, Callback = function(v) FX.Set("burst", v) end })
+
+	local launcherSec = look:AddSection("Launcher", "Right")
+	local lLetter, lSize = "V", Lib.IsMobile and 48 or 42
+	launcherSec:AddTextbox({ Name = "Letter", Default = "V", Placeholder = "V", MaxLength = 2, Callback = function(t)
+		if t ~= "" then lLetter = t; Window:SetLauncher(lLetter, lSize) end
+	end })
+	launcherSec:AddSlider({ Name = "Size", Min = 34, Max = 80, Default = lSize, Suffix = "px", Callback = function(v)
+		lSize = v
+		Window:SetLauncher(lLetter, lSize)
+	end })
+	launcherSec:AddButton({ Name = "Minimize to launcher", Desc = "Collapse the hub into the draggable launcher", Callback = function() Window:SetVisible(false) end })
 
 	local cfgSec = look:AddSection("Config", "Right")
 	cfgSec:AddToggle({ Name = "Auto save", Desc = "Saves to " .. CONFIG_FILE, Default = Lib.AutoSave, Callback = function(v) Lib.AutoSave = v end })
